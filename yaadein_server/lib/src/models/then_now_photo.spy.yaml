@@ -1,0 +1,16 @@
+class: ThenNowPhoto
+table: then_now_photo
+fields:
+  placeId: int, relation(parent=place, onDelete=Cascade)
+  thenImage: String
+  thenYearLabel: String
+  thenAuthor: String
+  thenLicence: String
+  thenSourceUrl: String
+  nowPhotoPath: String?
+  nowAuthorNickname: String?
+  permissionConfirmed: bool, default=false
+  createdAt: DateTime, default=now
+indexes:
+  then_now_place_idx:
+    fields: placeId

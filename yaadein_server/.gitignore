@@ -1,0 +1,24 @@
+# Dart / Pub
+.dart_tool/
+.packages
+build/
+doc/api/
+*.log
+
+# Flutter web build output
+web/app
+
+# Secrets (keep passwords.example.yaml tracked)
+.env
+.env.*
+!.env.example
+config/passwords.yaml
+!config/passwords.example.yaml
+config/firebase_service_account_key.json
+*.pem
+*.key
+
+# Local uploads & runtime DB artifacts
+uploads/
+.serverpod/
+**/sp_*.db*

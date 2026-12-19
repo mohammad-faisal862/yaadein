@@ -1,0 +1,9 @@
+class: MemoryView
+fields:
+  memory: Memory
+  displayTitle: String
+  displayBody: String
+  displayLanguage: AppLanguage
+  isTranslated: bool
+  primaryTag: String
+  photoUrl: String?

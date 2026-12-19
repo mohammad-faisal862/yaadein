@@ -1,0 +1,10 @@
+class: HistoryCitation
+fields:
+  index: int
+  memoryId: int
+  title: String
+  sourceName: String
+  sourceUrl: String?
+  authorNickname: String
+  originalLanguage: AppLanguage
+  isTranslated: bool

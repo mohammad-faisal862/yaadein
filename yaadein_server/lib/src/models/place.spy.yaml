@@ -1,0 +1,26 @@
+class: Place
+table: place
+fields:
+  slug: String, unique
+  nameEn: String
+  nameHi: String
+  nameTe: String
+  shortDescEn: String
+  shortDescHi: String
+  shortDescTe: String
+  areaLabel: String
+  latitude: double
+  longitude: double
+  tags: List<String>
+  thenImageUrl: String?
+  thenYearLabel: String?
+  thenSourceName: String?
+  thenSourceUrl: String?
+  nowImageUrl: String?
+  photoAssetPath: String?
+  photoAuthor: String?
+  photoLicense: String?
+  photoSourceUrl: String?
+  isDemoImage: bool, default=true
+  isSeeded: bool, default=false
+  createdAt: DateTime, default=now

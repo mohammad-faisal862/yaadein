@@ -1,0 +1,12 @@
+class: GuestProfile
+table: guest_profile
+fields:
+  authUser: module:serverpod_auth_core:AuthUser?, relation(onDelete=Cascade)
+  nickname: String
+  preferredLanguage: AppLanguage, default=en
+  favouriteTags: List<String>
+  createdAt: DateTime, default=now
+indexes:
+  guest_profile_auth_user_unique_idx:
+    fields: authUserId
+    unique: true

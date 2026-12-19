@@ -1,0 +1,6 @@
+class: PlaceSummary
+fields:
+  place: Place
+  distanceMeters: double
+  memoryCount: int
+  matchedTags: List<String>

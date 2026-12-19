@@ -1,0 +1,11 @@
+class: MemoryTranslation
+table: memory_translation
+fields:
+  memoryId: int, relation(parent=memory, onDelete=Cascade)
+  language: AppLanguage
+  title: String
+  body: String
+indexes:
+  memory_translation_memory_lang_unique_idx:
+    fields: memoryId, language
+    unique: true

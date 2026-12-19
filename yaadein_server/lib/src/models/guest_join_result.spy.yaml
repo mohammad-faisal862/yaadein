@@ -1,0 +1,4 @@
+class: GuestJoinResult
+fields:
+  authSuccess: module:serverpod_auth_core:AuthSuccess
+  profile: GuestProfile

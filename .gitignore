@@ -1,0 +1,45 @@
+# Build & Dart/Flutter tooling
+.dart_tool/
+.packages
+build/
+pubspec_overrides.yaml
+*.log
+
+# Environment & secrets (keep examples tracked)
+.env
+.env.*
+!.env.example
+config/passwords.yaml
+**/config/passwords.yaml
+!config/passwords.example.yaml
+!**/config/passwords.example.yaml
+config/firebase_service_account_key.json
+**/config/firebase_service_account_key.json
+
+# Signing keys & certificates
+*.jks
+*.keystore
+key.properties
+**/key.properties
+*.pem
+*.key
+
+# Local upload folders
+uploads/
+yaadein_server/uploads/
+
+# IDE & local agent config folders
+.idea/
+.vscode/
+.config/
+.dart_skills/
+.agents/
+.claude/
+.gemini/
+.cursor/
+.codex/
+.mcp.json
+
+# Serverpod Cloud & App Studio local state
+.scloud/
+.appstudio/

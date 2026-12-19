@@ -1,0 +1,5 @@
+enum: MemoryPermission
+values:
+  - publicShare
+  - attributionOnly
+  - privateDraft

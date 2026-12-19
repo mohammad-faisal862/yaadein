@@ -1,0 +1,6 @@
+class: HistoryAnswer
+fields:
+  answer: String
+  language: AppLanguage
+  grounded: bool
+  citations: List<HistoryCitation>

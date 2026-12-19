@@ -1,0 +1,22 @@
+jwtRefresh:
+  - refreshAccessToken:
+guestAuth:
+  - joinAsGuest:
+history:
+  - askHistory:
+memory:
+  - createPhotoUploadDescription:
+  - verifyPhotoUpload:
+  - pinMemory:
+place:
+  - listPlaces:
+  - getPlaceDetail:
+profile:
+  - getMyProfile:
+  - updateLanguage:
+  - updateFavouriteTags:
+thenNow:
+  - getThenNow:
+  - createNowUploadDescription:
+  - verifyNowUpload:
+  - saveNowPhoto:

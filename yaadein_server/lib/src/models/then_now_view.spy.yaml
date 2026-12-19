@@ -1,0 +1,4 @@
+class: ThenNowView
+fields:
+  photo: ThenNowPhoto
+  nowPhotoUrl: String?

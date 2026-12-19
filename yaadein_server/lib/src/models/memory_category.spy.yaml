@@ -1,0 +1,9 @@
+enum: MemoryCategory
+values:
+  - heritage
+  - architecture
+  - streetFood
+  - nature
+  - tradition
+  - artsCraft
+  - localSpot

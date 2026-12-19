@@ -1,0 +1,20 @@
+class: Memory
+table: memory
+fields:
+  placeId: int, relation(parent=place, onDelete=Cascade)
+  authorProfileId: int?, relation(parent=guest_profile, onDelete=SetNull)
+  authorLabel: String
+  category: MemoryCategory
+  originalLanguage: AppLanguage
+  title: String
+  body: String
+  sourceName: String
+  sourceUrl: String?
+  permission: MemoryPermission, default=publicShare
+  tags: List<String>
+  photoPath: String?
+  isSeeded: bool, default=false
+  createdAt: DateTime, default=now
+indexes:
+  memory_place_idx:
+    fields: placeId
