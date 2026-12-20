@@ -6,24 +6,34 @@ import 'package:serverpod_auth_idp_server/core.dart';
 import '../generated/protocol.dart';
 import '../utils/yaadein_helpers.dart';
 
-/// Authenticated endpoint for pinning sourced memories and uploading photos.
+/// Authenticated endpoint for pinning sourced memories with optional photo,
+/// audio, or video attachments.
 class MemoryEndpoint extends Endpoint {
   @override
   bool get requireLogin => true;
 
   static final math.Random _random = math.Random.secure();
 
-  /// Issues a scoped Serverpod storage upload description for a memory photo.
-  /// Allows only jpg, jpeg, png, or webp up to 5 MB.
-  Future<PhotoUploadInfo> createPhotoUploadDescription(
+  /// Issues a scoped Serverpod storage upload description for a memory
+  /// attachment ([photo], [audio], or [video]), enforcing format, size, and
+  /// duration limits server-side.
+  Future<PhotoUploadInfo> createMediaUploadDescription(
     Session session,
     int placeId,
+    MemoryMediaType mediaType,
     String fileExtension,
-    int byteSize,
-  ) async {
+    int byteSize, {
+    int? durationSeconds,
+  }) async {
     final authUserId = session.authenticated?.authUserId;
     if (authUserId == null) {
       throw MemoryValidationException(message: 'Authentication required.');
+    }
+
+    if (mediaType == MemoryMediaType.text) {
+      throw MemoryValidationException(
+        message: 'Media type must be photo, audio, or video.',
+      );
     }
 
     final place = await Place.db.findById(session, placeId);
@@ -34,17 +44,24 @@ class MemoryEndpoint extends Endpoint {
     }
 
     final ext = fileExtension.trim().toLowerCase().replaceFirst('.', '');
-    if (!kAllowedPhotoExtensions.contains(ext)) {
+    final allowed = allowedExtensionsForMediaType(mediaType);
+    if (!allowed.contains(ext)) {
       throw MemoryValidationException(
-        message: 'Only JPG, PNG, or WebP photos are allowed.',
+        message:
+            'Unsupported ${mediaType.name} format ".$ext". Allowed: ${allowed.join(', ')}.',
       );
     }
 
-    if (byteSize <= 0 || byteSize > kMaxMemoryPhotoBytes) {
+    final maxBytes = maxBytesForMediaType(mediaType);
+    if (byteSize <= 0 || byteSize > maxBytes) {
+      final maxMb = (maxBytes / (1024 * 1024)).round();
       throw MemoryValidationException(
-        message: 'Photo must be between 1 byte and 5 MB.',
+        message:
+            '${_capitalize(mediaType.name)} file is too large (max $maxMb MB).',
       );
     }
+
+    _validateDuration(mediaType, durationSeconds);
 
     final nonce = List.generate(
       8,
@@ -61,15 +78,27 @@ class MemoryEndpoint extends Endpoint {
     return PhotoUploadInfo(uploadDescription: description, path: path);
   }
 
-  /// Verifies that an uploaded photo belongs to the current user, exists in
-  /// storage, and is within the 5 MB limit.
-  Future<bool> verifyPhotoUpload(Session session, String path) async {
+  /// Verifies that an uploaded attachment belongs to the current user,
+  /// exists in storage, and matches the type's size limit.
+  Future<bool> verifyMediaUpload(
+    Session session,
+    MemoryMediaType mediaType,
+    String path,
+  ) async {
     final authUserId = session.authenticated?.authUserId;
     if (authUserId == null) {
       throw MemoryValidationException(message: 'Authentication required.');
     }
 
-    final normalized = _validateScopedPhotoPath(path, authUserId.uuid);
+    if (mediaType == MemoryMediaType.text) {
+      return false;
+    }
+
+    final normalized = _validateScopedMediaPath(
+      path,
+      authUserId.uuid,
+      mediaType,
+    );
     final verified = await session.storage.verifyUpload(
       storageId: 'public',
       path: normalized,
@@ -80,8 +109,8 @@ class MemoryEndpoint extends Endpoint {
       storageId: 'public',
       path: normalized,
     );
-    if (data.lengthInBytes == 0 ||
-        data.lengthInBytes > kMaxMemoryPhotoBytes) {
+    final maxBytes = maxBytesForMediaType(mediaType);
+    if (data.lengthInBytes == 0 || data.lengthInBytes > maxBytes) {
       await session.storage.deleteFile(
         storageId: 'public',
         path: normalized,
@@ -92,8 +121,30 @@ class MemoryEndpoint extends Endpoint {
     return true;
   }
 
-  /// Pins a new sourced memory to [placeId]. All validation runs server-side
-  /// and author identity is derived strictly from the authenticated session.
+  /// Backward-compatible helper for photo-only callers.
+  Future<PhotoUploadInfo> createPhotoUploadDescription(
+    Session session,
+    int placeId,
+    String fileExtension,
+    int byteSize,
+  ) {
+    return createMediaUploadDescription(
+      session,
+      placeId,
+      MemoryMediaType.photo,
+      fileExtension,
+      byteSize,
+    );
+  }
+
+  /// Backward-compatible helper for photo-only verification.
+  Future<bool> verifyPhotoUpload(Session session, String path) {
+    return verifyMediaUpload(session, MemoryMediaType.photo, path);
+  }
+
+  /// Pins a new sourced memory to [placeId]. Requires a written summary ([body]),
+  /// a [source], 1–3 valid [hashtags], and [permissionConfirmed == true].
+  /// Author is derived strictly from the authenticated session.
   Future<MemoryView> pinMemory(
     Session session,
     int placeId,
@@ -104,6 +155,10 @@ class MemoryEndpoint extends Endpoint {
     String source,
     bool permissionConfirmed, {
     String? photoPath,
+    MemoryMediaType mediaType = MemoryMediaType.text,
+    String? mediaPath,
+    int? mediaDurationSeconds,
+    List<String> hashtags = const [],
   }) async {
     final authUserId = session.authenticated?.authUserId;
     if (authUserId == null) {
@@ -138,7 +193,8 @@ class MemoryEndpoint extends Endpoint {
     final cleanedBody = body.trim();
     if (cleanedBody.length < 10 || cleanedBody.length > 2000) {
       throw MemoryValidationException(
-        message: 'Story must be between 10 and 2000 characters.',
+        message:
+            'Written summary/story is required (10–2000 characters) so visitors and Q&A can use it.',
       );
     }
 
@@ -159,23 +215,72 @@ class MemoryEndpoint extends Endpoint {
       );
     }
 
-    String? validatedPhotoPath;
-    if (photoPath != null && photoPath.trim().isNotEmpty) {
-      validatedPhotoPath = _validateScopedPhotoPath(
-        photoPath,
+    final rawAttachmentPath = (mediaPath != null && mediaPath.trim().isNotEmpty)
+        ? mediaPath.trim()
+        : (photoPath != null && photoPath.trim().isNotEmpty)
+        ? photoPath.trim()
+        : null;
+
+    var effectiveMediaType = MemoryMediaType.text;
+    String? validatedMediaPath;
+    if (rawAttachmentPath != null) {
+      effectiveMediaType = mediaType == MemoryMediaType.text
+          ? MemoryMediaType.photo
+          : mediaType;
+
+      _validateDuration(effectiveMediaType, mediaDurationSeconds);
+
+      validatedMediaPath = _validateScopedMediaPath(
+        rawAttachmentPath,
         authUserId.uuid,
+        effectiveMediaType,
       );
       final exists = await session.storage.fileExists(
         storageId: 'public',
-        path: validatedPhotoPath,
+        path: validatedMediaPath,
       );
       if (!exists) {
         throw MemoryValidationException(
-          message: 'Uploaded photo could not be verified in storage.',
+          message: 'Uploaded attachment could not be verified in storage.',
+        );
+      }
+
+      final stored = await session.storage.retrieveFile(
+        storageId: 'public',
+        path: validatedMediaPath,
+      );
+      final maxBytes = maxBytesForMediaType(effectiveMediaType);
+      if (stored.lengthInBytes == 0 || stored.lengthInBytes > maxBytes) {
+        await session.storage.deleteFile(
+          storageId: 'public',
+          path: validatedMediaPath,
+        );
+        final maxMb = (maxBytes / (1024 * 1024)).round();
+        throw MemoryValidationException(
+          message:
+              '${_capitalize(effectiveMediaType.name)} attachment exceeds the $maxMb MB limit.',
         );
       }
     }
 
+    final normalizedHashtags = validateAndNormalizeHashtags(hashtags);
+    if (normalizedHashtags == null) {
+      throw MemoryValidationException(
+        message:
+            'Hashtags must be chosen from: ${kMemoryHashtags.join(', ')}.',
+      );
+    }
+    if (normalizedHashtags.isEmpty || normalizedHashtags.length > 3) {
+      throw MemoryValidationException(
+        message: 'Please select between 1 and 3 hashtags for this memory.',
+      );
+    }
+
+    // Detect language authoritatively from title + body script, ignoring
+    // whatever language value the client passed.
+    final detectedLanguage = detectLanguageFromScript(
+      '$cleanedTitle $cleanedBody',
+    );
     final primaryTag = primaryTagForCategory(category);
     final inserted = await Memory.db.insertRow(
       session,
@@ -184,53 +289,215 @@ class MemoryEndpoint extends Endpoint {
         authorProfileId: profile.id,
         authorLabel: profile.nickname,
         category: category,
-        originalLanguage: language,
+        originalLanguage: detectedLanguage,
         title: cleanedTitle,
         body: cleanedBody,
         sourceName: cleanedSource,
         permission: MemoryPermission.publicShare,
         tags: [primaryTag],
-        photoPath: validatedPhotoPath,
+        hashtags: normalizedHashtags,
+        photoPath: effectiveMediaType == MemoryMediaType.photo
+            ? validatedMediaPath
+            : null,
+        mediaType: effectiveMediaType,
+        mediaPath: validatedMediaPath,
         isSeeded: false,
       ),
     );
 
-    final photoUrl = await resolvePublicPhotoUrl(
+    final mediaUrl = await resolvePublicPhotoUrl(
       session,
-      inserted.photoPath,
+      inserted.mediaPath ?? inserted.photoPath,
     );
 
     return buildMemoryView(
       inserted,
       const [],
-      language,
-      photoUrl: photoUrl,
+      detectedLanguage,
+      photoUrl: effectiveMediaType == MemoryMediaType.photo ? mediaUrl : null,
+      mediaUrl: mediaUrl,
     );
   }
 
-  String _validateScopedPhotoPath(String rawPath, String authUserUuid) {
+  /// Returns sourced, permitted memories from places within [radiusMeters]
+  /// of ([latitude], [longitude]), sorted nearest-first and optionally
+  /// filtered by [hashtags]. Never stores the caller's coordinates.
+  Future<List<NearbyMemoryItem>> getNearbyMemories(
+    Session session,
+    double latitude,
+    double longitude,
+    double radiusMeters, {
+    List<String> hashtags = const [],
+    int limit = 20,
+    int offset = 0,
+  }) async {
+    final authUserId = session.authenticated?.authUserId;
+    if (authUserId == null) {
+      throw MemoryValidationException(message: 'Authentication required.');
+    }
+
+    if (latitude.isNaN ||
+        latitude.isInfinite ||
+        longitude.isNaN ||
+        longitude.isInfinite ||
+        latitude < -90 ||
+        latitude > 90 ||
+        longitude < -180 ||
+        longitude > 180) {
+      throw MemoryValidationException(
+        message: 'Valid latitude and longitude coordinates are required.',
+      );
+    }
+
+    final normalizedHashtags = validateAndNormalizeHashtags(hashtags);
+    if (normalizedHashtags == null) {
+      throw MemoryValidationException(
+        message:
+            'Hashtags must be chosen from: ${kMemoryHashtags.join(', ')}.',
+      );
+    }
+
+    final profile = await GuestProfile.db.findFirstRow(
+      session,
+      where: (t) => t.authUserId.equals(authUserId),
+    );
+    final preferredLang = profile?.preferredLanguage ?? AppLanguage.en;
+
+    final clampedRadius = radiusMeters.clamp(50.0, 25000.0);
+    final clampedLimit = limit.clamp(1, 50);
+    final clampedOffset = offset < 0 ? 0 : offset;
+
+    final allPlaces = await Place.db.find(session);
+    final nearbyPlacesById = <int, ({Place place, double distance})>{};
+    for (final p in allPlaces) {
+      final pid = p.id;
+      if (pid == null) continue;
+      final dist = distanceMetersBetween(
+        latitude,
+        longitude,
+        p.latitude,
+        p.longitude,
+      );
+      if (dist <= clampedRadius) {
+        nearbyPlacesById[pid] = (place: p, distance: dist);
+      }
+    }
+
+    if (nearbyPlacesById.isEmpty) return const [];
+
+    final memories = await Memory.db.find(
+      session,
+      where: (t) =>
+          t.placeId.inSet(nearbyPlacesById.keys.toSet()) &
+          t.permission.notEquals(MemoryPermission.privateDraft),
+      orderBy: (t) => t.createdAt.desc(),
+    );
+
+    final filterSet = normalizedHashtags.toSet();
+    final eligible = memories.where((m) {
+      if (m.sourceName.trim().isEmpty) return false;
+      if (filterSet.isEmpty) return true;
+      final memTags = (m.hashtags ?? const <String>[])
+          .map((e) => e.toLowerCase())
+          .toSet();
+      return memTags.intersection(filterSet).isNotEmpty;
+    }).toList();
+
+    if (eligible.isEmpty) return const [];
+
+    eligible.sort((a, b) {
+      final da = nearbyPlacesById[a.placeId]!.distance;
+      final db = nearbyPlacesById[b.placeId]!.distance;
+      final cmp = da.compareTo(db);
+      if (cmp != 0) return cmp;
+      return b.createdAt.compareTo(a.createdAt);
+    });
+
+    final paged = eligible.skip(clampedOffset).take(clampedLimit).toList();
+    if (paged.isEmpty) return const [];
+
+    final memoryIds = paged.map((m) => m.id).nonNulls.toSet();
+    final translations = memoryIds.isEmpty
+        ? <MemoryTranslation>[]
+        : await MemoryTranslation.db.find(
+            session,
+            where: (t) => t.memoryId.inSet(memoryIds),
+          );
+    final translationsById = <int, List<MemoryTranslation>>{};
+    for (final tr in translations) {
+      translationsById.putIfAbsent(tr.memoryId, () => []).add(tr);
+    }
+
+    final items = <NearbyMemoryItem>[];
+    for (final m in paged) {
+      final placeEntry = nearbyPlacesById[m.placeId]!;
+      final mediaUrl = await resolvePublicPhotoUrl(
+        session,
+        m.mediaPath ?? m.photoPath,
+      );
+      final view = buildMemoryView(
+        m,
+        translationsById[m.id] ?? const [],
+        preferredLang,
+        photoUrl: m.photoPath != null ? mediaUrl : null,
+        mediaUrl: mediaUrl,
+      );
+      items.add(
+        NearbyMemoryItem(
+          memoryView: view,
+          place: placeEntry.place,
+          distanceMeters: placeEntry.distance,
+        ),
+      );
+    }
+
+    return items;
+  }
+
+  void _validateDuration(MemoryMediaType type, int? durationSeconds) {
+    if (durationSeconds == null) return;
+    final maxSeconds = maxDurationSecondsForMediaType(type);
+    if (maxSeconds == null) return;
+    if (durationSeconds <= 0 || durationSeconds > maxSeconds) {
+      throw MemoryValidationException(
+        message:
+            '${_capitalize(type.name)} duration must be between 1 and $maxSeconds seconds.',
+      );
+    }
+  }
+
+  String _validateScopedMediaPath(
+    String rawPath,
+    String authUserUuid,
+    MemoryMediaType mediaType,
+  ) {
     final cleaned = rawPath.trim();
     final expectedPrefix = 'memories/$authUserUuid/';
     if (!cleaned.startsWith(expectedPrefix) || cleaned.contains('..')) {
       throw MemoryValidationException(
-        message: 'Invalid photo path for current session.',
+        message: 'Invalid media path for current session.',
       );
     }
 
     final dotIndex = cleaned.lastIndexOf('.');
     if (dotIndex == -1 || dotIndex == cleaned.length - 1) {
       throw MemoryValidationException(
-        message: 'Photo path must include a valid image extension.',
+        message: 'Media path must include a valid file extension.',
       );
     }
 
     final ext = cleaned.substring(dotIndex + 1).toLowerCase();
-    if (!kAllowedPhotoExtensions.contains(ext)) {
+    final allowed = allowedExtensionsForMediaType(mediaType);
+    if (!allowed.contains(ext)) {
       throw MemoryValidationException(
-        message: 'Only JPG, PNG, or WebP photos are allowed.',
+        message:
+            'Unsupported ${mediaType.name} format ".$ext". Allowed: ${allowed.join(', ')}.',
       );
     }
 
     return cleaned;
   }
+
+  String _capitalize(String value) =>
+      value.isEmpty ? value : value[0].toUpperCase() + value.substring(1);
 }

@@ -8,6 +8,7 @@ import '../../providers/location_provider.dart';
 import '../../providers/places_provider.dart';
 import '../../providers/session_provider.dart';
 import '../../widgets/language_switcher.dart';
+import '../../widgets/memory_media_player.dart';
 import '../../widgets/place_photo.dart';
 import '../../widgets/source_badge.dart';
 import '../../widgets/state_views.dart';
@@ -408,6 +409,27 @@ class _MemoryCard extends StatelessWidget {
                     ),
                   ),
                 ),
+                if (memory.isSample)
+                  Container(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 8,
+                      vertical: 3,
+                    ),
+                    decoration: BoxDecoration(
+                      color: YaadeinColors.brassSoft,
+                      borderRadius: BorderRadius.circular(6),
+                      border: Border.all(
+                        color: YaadeinColors.brass.withValues(alpha: 0.45),
+                      ),
+                    ),
+                    child: Text(
+                      'Sample',
+                      style: Theme.of(context).textTheme.labelSmall?.copyWith(
+                        color: YaadeinColors.ink,
+                        fontSize: 10,
+                      ),
+                    ),
+                  ),
               ],
             ),
             const SizedBox(height: 10),
@@ -420,28 +442,13 @@ class _MemoryCard extends StatelessWidget {
               view.displayBody,
               style: Theme.of(context).textTheme.bodyLarge,
             ),
-            if (view.photoUrl != null && view.photoUrl!.isNotEmpty) ...[
+            if ((view.mediaUrl ?? view.photoUrl) != null &&
+                (view.mediaUrl ?? view.photoUrl)!.isNotEmpty &&
+                view.mediaType != MemoryMediaType.text) ...[
               const SizedBox(height: 12),
-              ClipRRect(
-                borderRadius: BorderRadius.circular(12),
-                child: Image.network(
-                  view.photoUrl!,
-                  height: 180,
-                  width: double.infinity,
-                  fit: BoxFit.cover,
-                  errorBuilder: (_, _, _) => Container(
-                    height: 88,
-                    alignment: Alignment.center,
-                    decoration: BoxDecoration(
-                      color: YaadeinColors.cardMuted,
-                      borderRadius: BorderRadius.circular(12),
-                    ),
-                    child: Text(
-                      'Photo stored at ${memory.photoPath ?? ''}',
-                      style: Theme.of(context).textTheme.labelSmall,
-                    ),
-                  ),
-                ),
+              MemoryMediaPlayer(
+                mediaType: view.mediaType,
+                mediaUrl: (view.mediaUrl ?? view.photoUrl)!,
               ),
             ],
             const SizedBox(height: 12),

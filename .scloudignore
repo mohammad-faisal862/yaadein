@@ -35,8 +35,9 @@ config/test.yaml
 # Opting out of ignoring generated files.
 !lib/src/generated/**
 
-# Opting out of ignoring web files.
+# Opting out of ignoring web files and bundled sample assets.
 !web/**
+!assets/**
 
 # Opting out of ignoring the .scloud directory.
 !.scloud/**

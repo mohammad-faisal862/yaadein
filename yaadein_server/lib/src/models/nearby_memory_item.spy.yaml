@@ -1,0 +1,5 @@
+class: NearbyMemoryItem
+fields:
+  memoryView: MemoryView
+  place: Place
+  distanceMeters: double

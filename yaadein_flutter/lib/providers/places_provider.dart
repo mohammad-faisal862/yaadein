@@ -187,31 +187,53 @@ class PlacesProvider extends ChangeNotifier {
     }
   }
 
-  /// Uploads an optional photo via Serverpod file storage and returns its
-  /// verified server-scoped storage path.
-  Future<String> uploadMemoryPhoto({
+  /// Creates a new community place on the server before attaching a memory.
+  Future<Place> createPlace({
+    required String name,
+    required String primaryTag,
+    required double latitude,
+    required double longitude,
+  }) {
+    return client.place.createPlace(
+      name,
+      primaryTag,
+      latitude,
+      longitude,
+    );
+  }
+
+  /// Uploads an optional photo, audio, or video attachment via Serverpod file
+  /// storage and returns its verified server-scoped storage path.
+  Future<String> uploadMemoryMedia({
     required int placeId,
+    required MemoryMediaType mediaType,
     required String fileExtension,
     required Uint8List bytes,
+    int? durationSeconds,
   }) async {
-    final info = await client.memory.createPhotoUploadDescription(
+    final info = await client.memory.createMediaUploadDescription(
       placeId,
+      mediaType,
       fileExtension,
       bytes.lengthInBytes,
+      durationSeconds: durationSeconds,
     );
 
     final uploader = FileUploader(info.uploadDescription);
     final uploaded = await uploader.uploadByteData(ByteData.sublistView(bytes));
     if (!uploaded) {
       throw MemoryValidationException(
-        message: 'Photo upload failed before reaching storage.',
+        message: 'Media upload failed before reaching storage.',
       );
     }
 
-    final verified = await client.memory.verifyPhotoUpload(info.path);
+    final verified = await client.memory.verifyMediaUpload(
+      mediaType,
+      info.path,
+    );
     if (!verified) {
       throw MemoryValidationException(
-        message: 'Uploaded photo failed verification (check format/size).',
+        message: 'Uploaded attachment failed verification (check format/size).',
       );
     }
 
@@ -233,6 +255,10 @@ class PlacesProvider extends ChangeNotifier {
     required double userLongitude,
     List<String> favouriteTags = const [],
     String? photoPath,
+    MemoryMediaType mediaType = MemoryMediaType.text,
+    String? mediaPath,
+    int? mediaDurationSeconds,
+    List<String> hashtags = const [],
   }) async {
     final created = await client.memory.pinMemory(
       placeId,
@@ -243,6 +269,10 @@ class PlacesProvider extends ChangeNotifier {
       source,
       permissionConfirmed,
       photoPath: photoPath,
+      mediaType: mediaType,
+      mediaPath: mediaPath,
+      mediaDurationSeconds: mediaDurationSeconds,
+      hashtags: hashtags,
     );
 
     if (_activeDetail != null && _activeDetail!.place.id == placeId) {

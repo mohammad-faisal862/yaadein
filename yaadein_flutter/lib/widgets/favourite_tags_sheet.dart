@@ -3,7 +3,6 @@ import 'package:flutter/material.dart';
 import '../core/app_constants.dart';
 import '../core/app_theme.dart';
 import '../providers/session_provider.dart';
-import 'tag_chip.dart';
 
 /// Quick-pick bottom sheet for choosing favourite tags (`historical`, `food`,
 /// `nature`, `culture`, `fun`), persisted on the server profile.
@@ -21,7 +20,6 @@ Future<void> showFavouriteTagsSheet(
       return ListenableBuilder(
         listenable: sessionProvider,
         builder: (context, _) {
-          final lang = sessionProvider.language;
           final favTags =
               sessionProvider.profile?.favouriteTags ?? const <String>[];
 
@@ -60,13 +58,29 @@ Future<void> showFavouriteTagsSheet(
                   Wrap(
                     spacing: 8,
                     runSpacing: 8,
-                    children: kFavouriteTags.map((tag) {
+                    children: kMemoryHashtags.map((tag) {
                       final selected = favTags.contains(tag);
-                      return TagChip(
-                        tag: tag,
-                        language: lang,
+                      return FilterChip(
+                        label: Text('#$tag'),
                         selected: selected,
-                        onTap: () => sessionProvider.toggleFavouriteTag(tag),
+                        selectedColor: YaadeinColors.terracotta,
+                        backgroundColor: YaadeinColors.parchment,
+                        checkmarkColor: Colors.white,
+                        labelStyle: TextStyle(
+                          fontSize: 12.5,
+                          fontWeight: FontWeight.w600,
+                          color: selected ? Colors.white : YaadeinColors.ink,
+                        ),
+                        side: BorderSide(
+                          color: selected
+                              ? YaadeinColors.terracotta
+                              : YaadeinColors.border,
+                        ),
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(999),
+                        ),
+                        onSelected: (_) =>
+                            sessionProvider.toggleFavouriteTag(tag),
                       );
                     }).toList(),
                   ),

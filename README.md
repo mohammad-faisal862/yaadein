@@ -32,3 +32,15 @@ Set production secrets on Serverpod Cloud using the Serverpod Cloud CLI (never c
 ```sh
 serverpod cloud password set <NAME>
 ```
+
+## Sample Data
+
+The campus stories around **CMR Technical Campus** (labelled with a **Sample** badge and source `"Sample story for demo"`) are fictional, opinion-style demo samples seeded automatically on server startup from `yaadein_server/assets/sample_media/`.
+
+To delete all sample memories in one step, run from `yaadein_server/`:
+
+```sh
+dart run bin/delete_sample_data.dart
+```
+
+(Or call `deleteAllSampleMemories(session)` on the server.)

@@ -174,6 +174,7 @@ class HistoryEndpoint extends Endpoint {
           authorNickname: mem.authorLabel,
           originalLanguage: mem.originalLanguage,
           isTranslated: view.isTranslated,
+          mediaType: mem.mediaType,
         ),
       );
     }

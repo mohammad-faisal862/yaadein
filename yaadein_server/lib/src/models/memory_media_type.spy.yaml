@@ -1,0 +1,6 @@
+enum: MemoryMediaType
+values:
+  - text
+  - photo
+  - audio
+  - video

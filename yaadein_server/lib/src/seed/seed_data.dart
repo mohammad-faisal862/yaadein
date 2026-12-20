@@ -1,6 +1,7 @@
 import 'package:serverpod/serverpod.dart';
 
 import '../generated/protocol.dart';
+import 'campus_sample_seed.dart';
 
 /// Seeds well-known, verifiable Hyderabad places and sourced memories.
 /// Safe to run on every server start: existing slugs are skipped cleanly.
@@ -37,10 +38,18 @@ Future<void> seedYaadeinData(Session session) async {
       session,
       where: (t) => t.placeId.equals(placeId),
     );
-    final existingTitles = existingMemories.map((m) => m.title).toSet();
-
     for (final memSeed in seed.memories) {
-      if (existingTitles.contains(memSeed.title)) continue;
+      final existing = existingMemories.where((m) => m.title == memSeed.title);
+      if (existing.isNotEmpty) {
+        final cur = existing.first;
+        if (cur.hashtags == null || cur.hashtags!.isEmpty) {
+          await Memory.db.updateRow(
+            session,
+            cur.copyWith(hashtags: memSeed.hashtags),
+          );
+        }
+        continue;
+      }
 
       final inserted = await Memory.db.insertRow(
         session,
@@ -55,6 +64,7 @@ Future<void> seedYaadeinData(Session session) async {
           sourceUrl: memSeed.sourceUrl,
           permission: MemoryPermission.publicShare,
           tags: memSeed.tags,
+          hashtags: memSeed.hashtags,
           isSeeded: true,
         ),
       );
@@ -108,6 +118,8 @@ Future<void> seedYaadeinData(Session session) async {
       }
     }
   }
+
+  await seedCampusSampleData(session);
 }
 
 class _SeedThenNow {
@@ -147,6 +159,7 @@ class _SeedMemory {
   final String sourceName;
   final String sourceUrl;
   final List<String> tags;
+  final List<String> hashtags;
   final List<_SeedTranslation> translations;
 
   const _SeedMemory({
@@ -158,6 +171,7 @@ class _SeedMemory {
     required this.sourceName,
     required this.sourceUrl,
     required this.tags,
+    this.hashtags = const ['enjoy'],
     this.translations = const [],
   });
 }
@@ -221,6 +235,7 @@ List<_SeedPlace> _hyderabadSeeds() => [
         sourceName: 'Wikipedia — Charminar',
         sourceUrl: 'https://en.wikipedia.org/wiki/Charminar',
         tags: ['historical'],
+        hashtags: ['study', 'enjoy'],
         translations: [
           _SeedTranslation(
             language: AppLanguage.hi,
@@ -350,6 +365,7 @@ List<_SeedPlace> _hyderabadSeeds() => [
         sourceName: 'Wikipedia — Osmania biscuit',
         sourceUrl: 'https://en.wikipedia.org/wiki/Osmania_biscuit',
         tags: ['food', 'historical'],
+        hashtags: ['food', 'enjoy'],
       ),
       _SeedMemory(
         authorLabel: 'Culinary Note',
@@ -361,6 +377,7 @@ List<_SeedPlace> _hyderabadSeeds() => [
         sourceName: 'Wikipedia — Irani café',
         sourceUrl: 'https://en.wikipedia.org/wiki/Irani_caf%C3%A9',
         tags: ['food', 'culture'],
+        hashtags: ['food', 'college'],
         translations: [
           _SeedTranslation(
             language: AppLanguage.hi,
@@ -517,6 +534,7 @@ List<_SeedPlace> _hyderabadSeeds() => [
         sourceName: 'Telangana Tourism — Golconda Fort',
         sourceUrl: 'https://en.wikipedia.org/wiki/Golconda',
         tags: ['fun', 'historical'],
+        hashtags: ['mystery', 'study'],
       ),
     ],
   ),

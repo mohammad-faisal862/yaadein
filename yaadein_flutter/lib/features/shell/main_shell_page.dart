@@ -6,37 +6,35 @@ import '../../core/app_theme.dart';
 import '../../providers/location_provider.dart';
 import '../../providers/places_provider.dart';
 import '../../providers/session_provider.dart';
+import '../my_location/my_location_page.dart';
 import '../pin_memory/pin_memory_page.dart';
 import '../place_detail/place_detail_page.dart';
 import '../places/places_home_page.dart';
 import '../profile/profile_page.dart';
 
-/// Root 3-tab shell shown after anonymous nickname join:
-/// Explore (list/map) · Pin Memory · Profile.
+/// Root 4-tab shell shown after anonymous nickname join:
+/// Explore · My Location · Pin Memory · Profile.
 class MainShellPage extends StatefulWidget {
   final SessionProvider sessionProvider;
   final PlacesProvider placesProvider;
   final LocationProvider locationProvider;
-  final ValueNotifier<int> tabIndexNotifier;
 
   const MainShellPage({
     super.key,
     required this.sessionProvider,
     required this.placesProvider,
     required this.locationProvider,
-    required this.tabIndexNotifier,
   });
 
   @override
-  State<MainShellPage> createState() => MainShellPageState();
+  State<MainShellPage> createState() => _MainShellPageState();
 }
 
-class MainShellPageState extends State<MainShellPage> {
-  int get _currentIndex => widget.tabIndexNotifier.value;
-  set _currentIndex(int value) => widget.tabIndexNotifier.value = value;
+class _MainShellPageState extends State<MainShellPage> {
+  int _currentIndex = 0;
 
   void _handlePinnedFromTab(int placeId) {
-    _currentIndex = 0;
+    setState(() => _currentIndex = 0);
     final match = widget.placesProvider.places.where(
       (p) => p.place.id == placeId,
     );
@@ -55,9 +53,9 @@ class MainShellPageState extends State<MainShellPage> {
     );
   }
 
-  Future<void> handleBackPressed() async {
+  Future<void> _handleBackPressed() async {
     if (_currentIndex != 0) {
-      _currentIndex = 0;
+      setState(() => _currentIndex = 0);
       return;
     }
 
@@ -93,10 +91,7 @@ class MainShellPageState extends State<MainShellPage> {
   @override
   Widget build(BuildContext context) {
     return ListenableBuilder(
-      listenable: Listenable.merge([
-        widget.sessionProvider,
-        widget.tabIndexNotifier,
-      ]),
+      listenable: widget.sessionProvider,
       builder: (context, _) {
         final lang = widget.sessionProvider.language;
 
@@ -104,7 +99,7 @@ class MainShellPageState extends State<MainShellPage> {
           canPop: false,
           onPopInvokedWithResult: (didPop, _) {
             if (!didPop) {
-              handleBackPressed();
+              _handleBackPressed();
             }
           },
           child: Scaffold(
@@ -116,16 +111,22 @@ class MainShellPageState extends State<MainShellPage> {
                   placesProvider: widget.placesProvider,
                   locationProvider: widget.locationProvider,
                 ),
+                MyLocationPage(
+                  sessionProvider: widget.sessionProvider,
+                  placesProvider: widget.placesProvider,
+                  locationProvider: widget.locationProvider,
+                  onBackPressed: () => setState(() => _currentIndex = 0),
+                ),
                 PinMemoryPage(
                   sessionProvider: widget.sessionProvider,
                   placesProvider: widget.placesProvider,
                   locationProvider: widget.locationProvider,
                   onSavedPlace: _handlePinnedFromTab,
-                  onBackPressed: () => _currentIndex = 0,
+                  onBackPressed: () => setState(() => _currentIndex = 0),
                 ),
                 ProfilePage(
                   sessionProvider: widget.sessionProvider,
-                  onBackPressed: () => _currentIndex = 0,
+                  onBackPressed: () => setState(() => _currentIndex = 0),
                 ),
               ],
             ),
@@ -142,7 +143,7 @@ class MainShellPageState extends State<MainShellPage> {
                   alpha: 0.14,
                 ),
                 onDestinationSelected: (index) {
-                  _currentIndex = index;
+                  setState(() => _currentIndex = index);
                 },
                 destinations: [
                   NavigationDestination(
@@ -152,6 +153,14 @@ class MainShellPageState extends State<MainShellPage> {
                       color: YaadeinColors.terracotta,
                     ),
                     label: AppStrings.navExplore(lang),
+                  ),
+                  NavigationDestination(
+                    icon: const Icon(Icons.my_location_outlined),
+                    selectedIcon: const Icon(
+                      Icons.my_location_rounded,
+                      color: YaadeinColors.terracotta,
+                    ),
+                    label: AppStrings.navMyLocation(lang),
                   ),
                   NavigationDestination(
                     icon: const Icon(Icons.add_location_alt_outlined),

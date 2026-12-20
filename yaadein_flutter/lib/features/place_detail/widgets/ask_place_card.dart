@@ -303,6 +303,43 @@ class _AskPlaceCardState extends State<AskPlaceCard> {
                                             color: YaadeinColors.ink,
                                           ),
                                         ),
+                                        if (c.mediaType ==
+                                                MemoryMediaType.video ||
+                                            c.mediaType ==
+                                                MemoryMediaType.audio)
+                                          Padding(
+                                            padding: const EdgeInsets.only(
+                                              top: 2,
+                                            ),
+                                            child: Row(
+                                              mainAxisSize: MainAxisSize.min,
+                                              children: [
+                                                Icon(
+                                                  c.mediaType ==
+                                                          MemoryMediaType.video
+                                                      ? Icons.videocam_outlined
+                                                      : Icons
+                                                            .audiotrack_outlined,
+                                                  size: 12,
+                                                  color:
+                                                      YaadeinColors.terracotta,
+                                                ),
+                                                const SizedBox(width: 4),
+                                                Text(
+                                                  c.mediaType ==
+                                                          MemoryMediaType.video
+                                                      ? 'Includes video'
+                                                      : 'Includes audio',
+                                                  style: textTheme.labelSmall
+                                                      ?.copyWith(
+                                                        fontSize: 10,
+                                                        color: YaadeinColors
+                                                            .terracottaDark,
+                                                      ),
+                                                ),
+                                              ],
+                                            ),
+                                          ),
                                         if (showOrig)
                                           Text(
                                             'Original - ${AppStrings.languageName(c.originalLanguage)}',

@@ -39,6 +39,7 @@ abstract class Place
     this.photoSourceUrl,
     bool? isDemoImage,
     bool? isSeeded,
+    this.createdByProfileId,
     DateTime? createdAt,
   }) : isDemoImage = isDemoImage ?? true,
        isSeeded = isSeeded ?? false,
@@ -68,6 +69,7 @@ abstract class Place
     String? photoSourceUrl,
     bool? isDemoImage,
     bool? isSeeded,
+    int? createdByProfileId,
     DateTime? createdAt,
   }) = _PlaceImpl;
 
@@ -102,6 +104,7 @@ abstract class Place
       isSeeded: jsonSerialization['isSeeded'] == null
           ? null
           : _isc.BoolJsonExtension.fromJson(jsonSerialization['isSeeded']),
+      createdByProfileId: jsonSerialization['createdByProfileId'] as int?,
       createdAt: jsonSerialization['createdAt'] == null
           ? null
           : _isc.DateTimeJsonExtension.fromJson(jsonSerialization['createdAt']),
@@ -157,6 +160,8 @@ abstract class Place
 
   bool isSeeded;
 
+  int? createdByProfileId;
+
   DateTime createdAt;
 
   /// Returns a shallow copy of this [Place]
@@ -186,6 +191,7 @@ abstract class Place
     String? photoSourceUrl,
     bool? isDemoImage,
     bool? isSeeded,
+    int? createdByProfileId,
     DateTime? createdAt,
   });
   @override
@@ -215,6 +221,7 @@ abstract class Place
       if (photoSourceUrl != null) 'photoSourceUrl': photoSourceUrl,
       'isDemoImage': isDemoImage,
       'isSeeded': isSeeded,
+      if (createdByProfileId != null) 'createdByProfileId': createdByProfileId,
       'createdAt': createdAt.toJson(),
     };
   }
@@ -246,6 +253,7 @@ abstract class Place
       if (photoSourceUrl != null) 'photoSourceUrl': photoSourceUrl,
       'isDemoImage': isDemoImage,
       'isSeeded': isSeeded,
+      if (createdByProfileId != null) 'createdByProfileId': createdByProfileId,
       'createdAt': createdAt.toJson(),
     };
   }
@@ -283,6 +291,7 @@ class _PlaceImpl extends Place {
     String? photoSourceUrl,
     bool? isDemoImage,
     bool? isSeeded,
+    int? createdByProfileId,
     DateTime? createdAt,
   }) : super._(
          id: id,
@@ -308,6 +317,7 @@ class _PlaceImpl extends Place {
          photoSourceUrl: photoSourceUrl,
          isDemoImage: isDemoImage,
          isSeeded: isSeeded,
+         createdByProfileId: createdByProfileId,
          createdAt: createdAt,
        );
 
@@ -339,6 +349,7 @@ class _PlaceImpl extends Place {
     Object? photoSourceUrl = _Undefined,
     bool? isDemoImage,
     bool? isSeeded,
+    Object? createdByProfileId = _Undefined,
     DateTime? createdAt,
   }) {
     return Place(
@@ -375,6 +386,9 @@ class _PlaceImpl extends Place {
           : this.photoSourceUrl,
       isDemoImage: isDemoImage ?? this.isDemoImage,
       isSeeded: isSeeded ?? this.isSeeded,
+      createdByProfileId: createdByProfileId is int?
+          ? createdByProfileId
+          : this.createdByProfileId,
       createdAt: createdAt ?? this.createdAt,
     );
   }

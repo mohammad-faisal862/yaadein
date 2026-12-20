@@ -39,6 +39,7 @@ abstract class Place implements _is.TableRow<int?>, _is.ProtocolSerialization {
     this.photoSourceUrl,
     bool? isDemoImage,
     bool? isSeeded,
+    this.createdByProfileId,
     DateTime? createdAt,
   }) : isDemoImage = isDemoImage ?? true,
        isSeeded = isSeeded ?? false,
@@ -68,6 +69,7 @@ abstract class Place implements _is.TableRow<int?>, _is.ProtocolSerialization {
     String? photoSourceUrl,
     bool? isDemoImage,
     bool? isSeeded,
+    int? createdByProfileId,
     DateTime? createdAt,
   }) = _PlaceImpl;
 
@@ -102,6 +104,7 @@ abstract class Place implements _is.TableRow<int?>, _is.ProtocolSerialization {
       isSeeded: jsonSerialization['isSeeded'] == null
           ? null
           : _is.BoolJsonExtension.fromJson(jsonSerialization['isSeeded']),
+      createdByProfileId: jsonSerialization['createdByProfileId'] as int?,
       createdAt: jsonSerialization['createdAt'] == null
           ? null
           : _is.DateTimeJsonExtension.fromJson(jsonSerialization['createdAt']),
@@ -159,6 +162,8 @@ abstract class Place implements _is.TableRow<int?>, _is.ProtocolSerialization {
 
   bool isSeeded;
 
+  int? createdByProfileId;
+
   DateTime createdAt;
 
   @override
@@ -191,6 +196,7 @@ abstract class Place implements _is.TableRow<int?>, _is.ProtocolSerialization {
     String? photoSourceUrl,
     bool? isDemoImage,
     bool? isSeeded,
+    int? createdByProfileId,
     DateTime? createdAt,
   });
   @override
@@ -220,6 +226,7 @@ abstract class Place implements _is.TableRow<int?>, _is.ProtocolSerialization {
       if (photoSourceUrl != null) 'photoSourceUrl': photoSourceUrl,
       'isDemoImage': isDemoImage,
       'isSeeded': isSeeded,
+      if (createdByProfileId != null) 'createdByProfileId': createdByProfileId,
       'createdAt': createdAt.toJson(),
     };
   }
@@ -251,6 +258,7 @@ abstract class Place implements _is.TableRow<int?>, _is.ProtocolSerialization {
       if (photoSourceUrl != null) 'photoSourceUrl': photoSourceUrl,
       'isDemoImage': isDemoImage,
       'isSeeded': isSeeded,
+      if (createdByProfileId != null) 'createdByProfileId': createdByProfileId,
       'createdAt': createdAt.toJson(),
     };
   }
@@ -310,6 +318,7 @@ class _PlaceImpl extends Place {
     String? photoSourceUrl,
     bool? isDemoImage,
     bool? isSeeded,
+    int? createdByProfileId,
     DateTime? createdAt,
   }) : super._(
          id: id,
@@ -335,6 +344,7 @@ class _PlaceImpl extends Place {
          photoSourceUrl: photoSourceUrl,
          isDemoImage: isDemoImage,
          isSeeded: isSeeded,
+         createdByProfileId: createdByProfileId,
          createdAt: createdAt,
        );
 
@@ -366,6 +376,7 @@ class _PlaceImpl extends Place {
     Object? photoSourceUrl = _Undefined,
     bool? isDemoImage,
     bool? isSeeded,
+    Object? createdByProfileId = _Undefined,
     DateTime? createdAt,
   }) {
     return Place(
@@ -402,6 +413,9 @@ class _PlaceImpl extends Place {
           : this.photoSourceUrl,
       isDemoImage: isDemoImage ?? this.isDemoImage,
       isSeeded: isSeeded ?? this.isSeeded,
+      createdByProfileId: createdByProfileId is int?
+          ? createdByProfileId
+          : this.createdByProfileId,
       createdAt: createdAt ?? this.createdAt,
     );
   }
@@ -528,6 +542,11 @@ class PlaceUpdateTable extends _is.UpdateTable<PlaceTable> {
     value,
   );
 
+  _is.ColumnValue<int, int> createdByProfileId(int? value) => _is.ColumnValue(
+    table.createdByProfileId,
+    value,
+  );
+
   _is.ColumnValue<DateTime, DateTime> createdAt(DateTime value) =>
       _is.ColumnValue(
         table.createdAt,
@@ -628,6 +647,10 @@ class PlaceTable extends _is.Table<int?> {
       this,
       hasDefault: true,
     );
+    createdByProfileId = _is.ColumnInt(
+      'createdByProfileId',
+      this,
+    );
     createdAt = _is.ColumnDateTime(
       'createdAt',
       this,
@@ -681,6 +704,8 @@ class PlaceTable extends _is.Table<int?> {
 
   late final _is.ColumnBool isSeeded;
 
+  late final _is.ColumnInt createdByProfileId;
+
   late final _is.ColumnDateTime createdAt;
 
   @override
@@ -708,6 +733,7 @@ class PlaceTable extends _is.Table<int?> {
     photoSourceUrl,
     isDemoImage,
     isSeeded,
+    createdByProfileId,
     createdAt,
   ];
 }

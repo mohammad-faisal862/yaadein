@@ -14,6 +14,7 @@ import 'package:serverpod_client/serverpod_client.dart' as _isc;
 import 'package:yaadein_client/src/protocol/protocol.dart' as _ii28pb1d;
 import 'app_language.dart' as _ih6qz9bo;
 import 'memory.dart' as _imoxzp83;
+import 'memory_media_type.dart' as _ipbantcb;
 
 abstract class MemoryView
     implements _isc.SerializableModel, _isc.ProtocolSerialization {
@@ -25,7 +26,9 @@ abstract class MemoryView
     required this.isTranslated,
     required this.primaryTag,
     this.photoUrl,
-  });
+    _ipbantcb.MemoryMediaType? mediaType,
+    this.mediaUrl,
+  }) : mediaType = mediaType ?? _ipbantcb.MemoryMediaType.text;
 
   factory MemoryView({
     required _imoxzp83.Memory memory,
@@ -35,6 +38,8 @@ abstract class MemoryView
     required bool isTranslated,
     required String primaryTag,
     String? photoUrl,
+    _ipbantcb.MemoryMediaType? mediaType,
+    String? mediaUrl,
   }) = _MemoryViewImpl;
 
   factory MemoryView.fromJson(Map<String, dynamic> jsonSerialization) {
@@ -52,6 +57,12 @@ abstract class MemoryView
       ),
       primaryTag: jsonSerialization['primaryTag'] as String,
       photoUrl: jsonSerialization['photoUrl'] as String?,
+      mediaType: jsonSerialization['mediaType'] == null
+          ? null
+          : _ipbantcb.MemoryMediaType.fromJson(
+              (jsonSerialization['mediaType'] as String),
+            ),
+      mediaUrl: jsonSerialization['mediaUrl'] as String?,
     );
   }
 
@@ -69,6 +80,10 @@ abstract class MemoryView
 
   String? photoUrl;
 
+  _ipbantcb.MemoryMediaType mediaType;
+
+  String? mediaUrl;
+
   /// Returns a shallow copy of this [MemoryView]
   /// with some or all fields replaced by the given arguments.
   @_isc.useResult
@@ -80,6 +95,8 @@ abstract class MemoryView
     bool? isTranslated,
     String? primaryTag,
     String? photoUrl,
+    _ipbantcb.MemoryMediaType? mediaType,
+    String? mediaUrl,
   });
   @override
   Map<String, dynamic> toJson() {
@@ -92,6 +109,8 @@ abstract class MemoryView
       'isTranslated': isTranslated,
       'primaryTag': primaryTag,
       if (photoUrl != null) 'photoUrl': photoUrl,
+      'mediaType': mediaType.toJson(),
+      if (mediaUrl != null) 'mediaUrl': mediaUrl,
     };
   }
 
@@ -106,6 +125,8 @@ abstract class MemoryView
       'isTranslated': isTranslated,
       'primaryTag': primaryTag,
       if (photoUrl != null) 'photoUrl': photoUrl,
+      'mediaType': mediaType.toJson(),
+      if (mediaUrl != null) 'mediaUrl': mediaUrl,
     };
   }
 
@@ -126,6 +147,8 @@ class _MemoryViewImpl extends MemoryView {
     required bool isTranslated,
     required String primaryTag,
     String? photoUrl,
+    _ipbantcb.MemoryMediaType? mediaType,
+    String? mediaUrl,
   }) : super._(
          memory: memory,
          displayTitle: displayTitle,
@@ -134,6 +157,8 @@ class _MemoryViewImpl extends MemoryView {
          isTranslated: isTranslated,
          primaryTag: primaryTag,
          photoUrl: photoUrl,
+         mediaType: mediaType,
+         mediaUrl: mediaUrl,
        );
 
   /// Returns a shallow copy of this [MemoryView]
@@ -148,6 +173,8 @@ class _MemoryViewImpl extends MemoryView {
     bool? isTranslated,
     String? primaryTag,
     Object? photoUrl = _Undefined,
+    _ipbantcb.MemoryMediaType? mediaType,
+    Object? mediaUrl = _Undefined,
   }) {
     return MemoryView(
       memory: memory ?? this.memory.copyWith(),
@@ -157,6 +184,8 @@ class _MemoryViewImpl extends MemoryView {
       isTranslated: isTranslated ?? this.isTranslated,
       primaryTag: primaryTag ?? this.primaryTag,
       photoUrl: photoUrl is String? ? photoUrl : this.photoUrl,
+      mediaType: mediaType ?? this.mediaType,
+      mediaUrl: mediaUrl is String? ? mediaUrl : this.mediaUrl,
     );
   }
 }

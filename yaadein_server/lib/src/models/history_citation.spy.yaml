@@ -8,3 +8,4 @@ fields:
   authorNickname: String
   originalLanguage: AppLanguage
   isTranslated: bool
+  mediaType: MemoryMediaType, default=text

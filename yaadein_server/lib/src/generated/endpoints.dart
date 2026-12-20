@@ -17,6 +17,8 @@ import 'package:serverpod_auth_idp_server/serverpod_auth_idp_server.dart'
     as _iais;
 import 'package:yaadein_server/src/generated/app_language.dart' as _imynz4h2;
 import 'package:yaadein_server/src/generated/memory_category.dart' as _i6zz1wl7;
+import 'package:yaadein_server/src/generated/memory_media_type.dart'
+    as _ik50x9ck;
 import '../auth/jwt_refresh_endpoint.dart' as _inwq3ztq;
 import '../endpoints/guest_auth_endpoint.dart' as _imm33v8w;
 import '../endpoints/history_endpoint.dart' as _inbipg11;
@@ -179,6 +181,74 @@ class Endpoints extends _is.EndpointDispatch {
       name: 'memory',
       endpoint: endpoints['memory']!,
       methodConnectors: {
+        'createMediaUploadDescription': _is.MethodConnector(
+          name: 'createMediaUploadDescription',
+          params: {
+            'placeId': _is.ParameterDescription(
+              name: 'placeId',
+              type: _is.getType<int>(),
+              nullable: false,
+            ),
+            'mediaType': _is.ParameterDescription(
+              name: 'mediaType',
+              type: _is.getType<_ik50x9ck.MemoryMediaType>(),
+              nullable: false,
+            ),
+            'fileExtension': _is.ParameterDescription(
+              name: 'fileExtension',
+              type: _is.getType<String>(),
+              nullable: false,
+            ),
+            'byteSize': _is.ParameterDescription(
+              name: 'byteSize',
+              type: _is.getType<int>(),
+              nullable: false,
+            ),
+            'durationSeconds': _is.ParameterDescription(
+              name: 'durationSeconds',
+              type: _is.getType<int?>(),
+              nullable: true,
+            ),
+          },
+          call:
+              (
+                _is.Session session,
+                Map<String, dynamic> params,
+              ) async => (endpoints['memory'] as _i0ojblse.MemoryEndpoint)
+                  .createMediaUploadDescription(
+                    session,
+                    params['placeId'],
+                    params['mediaType'],
+                    params['fileExtension'],
+                    params['byteSize'],
+                    durationSeconds: params['durationSeconds'],
+                  ),
+        ),
+        'verifyMediaUpload': _is.MethodConnector(
+          name: 'verifyMediaUpload',
+          params: {
+            'mediaType': _is.ParameterDescription(
+              name: 'mediaType',
+              type: _is.getType<_ik50x9ck.MemoryMediaType>(),
+              nullable: false,
+            ),
+            'path': _is.ParameterDescription(
+              name: 'path',
+              type: _is.getType<String>(),
+              nullable: false,
+            ),
+          },
+          call:
+              (
+                _is.Session session,
+                Map<String, dynamic> params,
+              ) async => (endpoints['memory'] as _i0ojblse.MemoryEndpoint)
+                  .verifyMediaUpload(
+                    session,
+                    params['mediaType'],
+                    params['path'],
+                  ),
+        ),
         'createPhotoUploadDescription': _is.MethodConnector(
           name: 'createPhotoUploadDescription',
           params: {
@@ -272,6 +342,26 @@ class Endpoints extends _is.EndpointDispatch {
               type: _is.getType<String?>(),
               nullable: true,
             ),
+            'mediaType': _is.ParameterDescription(
+              name: 'mediaType',
+              type: _is.getType<_ik50x9ck.MemoryMediaType>(),
+              nullable: false,
+            ),
+            'mediaPath': _is.ParameterDescription(
+              name: 'mediaPath',
+              type: _is.getType<String?>(),
+              nullable: true,
+            ),
+            'mediaDurationSeconds': _is.ParameterDescription(
+              name: 'mediaDurationSeconds',
+              type: _is.getType<int?>(),
+              nullable: true,
+            ),
+            'hashtags': _is.ParameterDescription(
+              name: 'hashtags',
+              type: _is.getType<List<String>>(),
+              nullable: false,
+            ),
           },
           call:
               (
@@ -288,6 +378,59 @@ class Endpoints extends _is.EndpointDispatch {
                     params['source'],
                     params['permissionConfirmed'],
                     photoPath: params['photoPath'],
+                    mediaType: params['mediaType'],
+                    mediaPath: params['mediaPath'],
+                    mediaDurationSeconds: params['mediaDurationSeconds'],
+                    hashtags: params['hashtags'],
+                  ),
+        ),
+        'getNearbyMemories': _is.MethodConnector(
+          name: 'getNearbyMemories',
+          params: {
+            'latitude': _is.ParameterDescription(
+              name: 'latitude',
+              type: _is.getType<double>(),
+              nullable: false,
+            ),
+            'longitude': _is.ParameterDescription(
+              name: 'longitude',
+              type: _is.getType<double>(),
+              nullable: false,
+            ),
+            'radiusMeters': _is.ParameterDescription(
+              name: 'radiusMeters',
+              type: _is.getType<double>(),
+              nullable: false,
+            ),
+            'hashtags': _is.ParameterDescription(
+              name: 'hashtags',
+              type: _is.getType<List<String>>(),
+              nullable: false,
+            ),
+            'limit': _is.ParameterDescription(
+              name: 'limit',
+              type: _is.getType<int>(),
+              nullable: false,
+            ),
+            'offset': _is.ParameterDescription(
+              name: 'offset',
+              type: _is.getType<int>(),
+              nullable: false,
+            ),
+          },
+          call:
+              (
+                _is.Session session,
+                Map<String, dynamic> params,
+              ) async => (endpoints['memory'] as _i0ojblse.MemoryEndpoint)
+                  .getNearbyMemories(
+                    session,
+                    params['latitude'],
+                    params['longitude'],
+                    params['radiusMeters'],
+                    hashtags: params['hashtags'],
+                    limit: params['limit'],
+                    offset: params['offset'],
                   ),
         ),
       },
@@ -296,6 +439,68 @@ class Endpoints extends _is.EndpointDispatch {
       name: 'place',
       endpoint: endpoints['place']!,
       methodConnectors: {
+        'searchPlaces': _is.MethodConnector(
+          name: 'searchPlaces',
+          params: {
+            'query': _is.ParameterDescription(
+              name: 'query',
+              type: _is.getType<String>(),
+              nullable: false,
+            ),
+          },
+          call:
+              (
+                _is.Session session,
+                Map<String, dynamic> params,
+              ) async =>
+                  (endpoints['place'] as _ilyqdzjc.PlaceEndpoint).searchPlaces(
+                    session,
+                    params['query'],
+                  ),
+        ),
+        'createPlace': _is.MethodConnector(
+          name: 'createPlace',
+          params: {
+            'name': _is.ParameterDescription(
+              name: 'name',
+              type: _is.getType<String>(),
+              nullable: false,
+            ),
+            'primaryTag': _is.ParameterDescription(
+              name: 'primaryTag',
+              type: _is.getType<String>(),
+              nullable: false,
+            ),
+            'latitude': _is.ParameterDescription(
+              name: 'latitude',
+              type: _is.getType<double>(),
+              nullable: false,
+            ),
+            'longitude': _is.ParameterDescription(
+              name: 'longitude',
+              type: _is.getType<double>(),
+              nullable: false,
+            ),
+            'areaLabel': _is.ParameterDescription(
+              name: 'areaLabel',
+              type: _is.getType<String?>(),
+              nullable: true,
+            ),
+          },
+          call:
+              (
+                _is.Session session,
+                Map<String, dynamic> params,
+              ) async =>
+                  (endpoints['place'] as _ilyqdzjc.PlaceEndpoint).createPlace(
+                    session,
+                    params['name'],
+                    params['primaryTag'],
+                    params['latitude'],
+                    params['longitude'],
+                    areaLabel: params['areaLabel'],
+                  ),
+        ),
         'listPlaces': _is.MethodConnector(
           name: 'listPlaces',
           params: {

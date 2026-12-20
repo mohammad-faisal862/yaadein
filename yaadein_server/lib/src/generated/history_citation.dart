@@ -12,6 +12,7 @@
 // ignore_for_file: no_leading_underscores_for_library_prefixes
 import 'package:serverpod/serverpod.dart' as _is;
 import 'app_language.dart' as _ih6qz9bo;
+import 'memory_media_type.dart' as _ipbantcb;
 
 abstract class HistoryCitation
     implements _is.SerializableModel, _is.ProtocolSerialization {
@@ -24,7 +25,8 @@ abstract class HistoryCitation
     required this.authorNickname,
     required this.originalLanguage,
     required this.isTranslated,
-  });
+    _ipbantcb.MemoryMediaType? mediaType,
+  }) : mediaType = mediaType ?? _ipbantcb.MemoryMediaType.text;
 
   factory HistoryCitation({
     required int index,
@@ -35,6 +37,7 @@ abstract class HistoryCitation
     required String authorNickname,
     required _ih6qz9bo.AppLanguage originalLanguage,
     required bool isTranslated,
+    _ipbantcb.MemoryMediaType? mediaType,
   }) = _HistoryCitationImpl;
 
   factory HistoryCitation.fromJson(Map<String, dynamic> jsonSerialization) {
@@ -51,6 +54,11 @@ abstract class HistoryCitation
       isTranslated: _is.BoolJsonExtension.fromJson(
         jsonSerialization['isTranslated'],
       ),
+      mediaType: jsonSerialization['mediaType'] == null
+          ? null
+          : _ipbantcb.MemoryMediaType.fromJson(
+              (jsonSerialization['mediaType'] as String),
+            ),
     );
   }
 
@@ -70,6 +78,8 @@ abstract class HistoryCitation
 
   bool isTranslated;
 
+  _ipbantcb.MemoryMediaType mediaType;
+
   /// Returns a shallow copy of this [HistoryCitation]
   /// with some or all fields replaced by the given arguments.
   @_is.useResult
@@ -82,6 +92,7 @@ abstract class HistoryCitation
     String? authorNickname,
     _ih6qz9bo.AppLanguage? originalLanguage,
     bool? isTranslated,
+    _ipbantcb.MemoryMediaType? mediaType,
   });
   @override
   Map<String, dynamic> toJson() {
@@ -95,6 +106,7 @@ abstract class HistoryCitation
       'authorNickname': authorNickname,
       'originalLanguage': originalLanguage.toJson(),
       'isTranslated': isTranslated,
+      'mediaType': mediaType.toJson(),
     };
   }
 
@@ -110,6 +122,7 @@ abstract class HistoryCitation
       'authorNickname': authorNickname,
       'originalLanguage': originalLanguage.toJson(),
       'isTranslated': isTranslated,
+      'mediaType': mediaType.toJson(),
     };
   }
 
@@ -131,6 +144,7 @@ class _HistoryCitationImpl extends HistoryCitation {
     required String authorNickname,
     required _ih6qz9bo.AppLanguage originalLanguage,
     required bool isTranslated,
+    _ipbantcb.MemoryMediaType? mediaType,
   }) : super._(
          index: index,
          memoryId: memoryId,
@@ -140,6 +154,7 @@ class _HistoryCitationImpl extends HistoryCitation {
          authorNickname: authorNickname,
          originalLanguage: originalLanguage,
          isTranslated: isTranslated,
+         mediaType: mediaType,
        );
 
   /// Returns a shallow copy of this [HistoryCitation]
@@ -155,6 +170,7 @@ class _HistoryCitationImpl extends HistoryCitation {
     String? authorNickname,
     _ih6qz9bo.AppLanguage? originalLanguage,
     bool? isTranslated,
+    _ipbantcb.MemoryMediaType? mediaType,
   }) {
     return HistoryCitation(
       index: index ?? this.index,
@@ -165,6 +181,7 @@ class _HistoryCitationImpl extends HistoryCitation {
       authorNickname: authorNickname ?? this.authorNickname,
       originalLanguage: originalLanguage ?? this.originalLanguage,
       isTranslated: isTranslated ?? this.isTranslated,
+      mediaType: mediaType ?? this.mediaType,
     );
   }
 }

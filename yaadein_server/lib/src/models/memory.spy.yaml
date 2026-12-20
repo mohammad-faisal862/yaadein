@@ -12,8 +12,12 @@ fields:
   sourceUrl: String?
   permission: MemoryPermission, default=publicShare
   tags: List<String>
+  hashtags: List<String>?
   photoPath: String?
+  mediaType: MemoryMediaType, default=text
+  mediaPath: String?
   isSeeded: bool, default=false
+  isSample: bool, default=false
   createdAt: DateTime, default=now
 indexes:
   memory_place_idx:

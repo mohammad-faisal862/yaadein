@@ -15,6 +15,7 @@ import 'package:serverpod/serverpod.dart' as _is;
 import 'package:yaadein_server/src/generated/protocol.dart' as _iyfwwji5;
 import 'app_language.dart' as _ih6qz9bo;
 import 'memory_category.dart' as _ilezi8hb;
+import 'memory_media_type.dart' as _ipbantcb;
 import 'memory_permission.dart' as _iosf6k9p;
 
 abstract class Memory implements _is.TableRow<int?>, _is.ProtocolSerialization {
@@ -31,11 +32,17 @@ abstract class Memory implements _is.TableRow<int?>, _is.ProtocolSerialization {
     this.sourceUrl,
     _iosf6k9p.MemoryPermission? permission,
     required this.tags,
+    this.hashtags,
     this.photoPath,
+    _ipbantcb.MemoryMediaType? mediaType,
+    this.mediaPath,
     bool? isSeeded,
+    bool? isSample,
     DateTime? createdAt,
   }) : permission = permission ?? _iosf6k9p.MemoryPermission.publicShare,
+       mediaType = mediaType ?? _ipbantcb.MemoryMediaType.text,
        isSeeded = isSeeded ?? false,
+       isSample = isSample ?? false,
        createdAt = createdAt ?? DateTime.now();
 
   factory Memory({
@@ -51,8 +58,12 @@ abstract class Memory implements _is.TableRow<int?>, _is.ProtocolSerialization {
     String? sourceUrl,
     _iosf6k9p.MemoryPermission? permission,
     required List<String> tags,
+    List<String>? hashtags,
     String? photoPath,
+    _ipbantcb.MemoryMediaType? mediaType,
+    String? mediaPath,
     bool? isSeeded,
+    bool? isSample,
     DateTime? createdAt,
   }) = _MemoryImpl;
 
@@ -80,10 +91,24 @@ abstract class Memory implements _is.TableRow<int?>, _is.ProtocolSerialization {
       tags: _iyfwwji5.Protocol().deserialize<List<String>>(
         jsonSerialization['tags'],
       ),
+      hashtags: jsonSerialization['hashtags'] == null
+          ? null
+          : _iyfwwji5.Protocol().deserialize<List<String>>(
+              jsonSerialization['hashtags'],
+            ),
       photoPath: jsonSerialization['photoPath'] as String?,
+      mediaType: jsonSerialization['mediaType'] == null
+          ? null
+          : _ipbantcb.MemoryMediaType.fromJson(
+              (jsonSerialization['mediaType'] as String),
+            ),
+      mediaPath: jsonSerialization['mediaPath'] as String?,
       isSeeded: jsonSerialization['isSeeded'] == null
           ? null
           : _is.BoolJsonExtension.fromJson(jsonSerialization['isSeeded']),
+      isSample: jsonSerialization['isSample'] == null
+          ? null
+          : _is.BoolJsonExtension.fromJson(jsonSerialization['isSample']),
       createdAt: jsonSerialization['createdAt'] == null
           ? null
           : _is.DateTimeJsonExtension.fromJson(jsonSerialization['createdAt']),
@@ -119,9 +144,17 @@ abstract class Memory implements _is.TableRow<int?>, _is.ProtocolSerialization {
 
   List<String> tags;
 
+  List<String>? hashtags;
+
   String? photoPath;
 
+  _ipbantcb.MemoryMediaType mediaType;
+
+  String? mediaPath;
+
   bool isSeeded;
+
+  bool isSample;
 
   DateTime createdAt;
 
@@ -144,8 +177,12 @@ abstract class Memory implements _is.TableRow<int?>, _is.ProtocolSerialization {
     String? sourceUrl,
     _iosf6k9p.MemoryPermission? permission,
     List<String>? tags,
+    List<String>? hashtags = const _is.$UndefinedList<String>(),
     String? photoPath,
+    _ipbantcb.MemoryMediaType? mediaType,
+    String? mediaPath,
     bool? isSeeded,
+    bool? isSample,
     DateTime? createdAt,
   });
   @override
@@ -164,8 +201,12 @@ abstract class Memory implements _is.TableRow<int?>, _is.ProtocolSerialization {
       if (sourceUrl != null) 'sourceUrl': sourceUrl,
       'permission': permission.toJson(),
       'tags': tags.toJson(),
+      if (hashtags != null) 'hashtags': hashtags?.toJson(),
       if (photoPath != null) 'photoPath': photoPath,
+      'mediaType': mediaType.toJson(),
+      if (mediaPath != null) 'mediaPath': mediaPath,
       'isSeeded': isSeeded,
+      'isSample': isSample,
       'createdAt': createdAt.toJson(),
     };
   }
@@ -186,8 +227,12 @@ abstract class Memory implements _is.TableRow<int?>, _is.ProtocolSerialization {
       if (sourceUrl != null) 'sourceUrl': sourceUrl,
       'permission': permission.toJson(),
       'tags': tags.toJson(),
+      if (hashtags != null) 'hashtags': hashtags?.toJson(),
       if (photoPath != null) 'photoPath': photoPath,
+      'mediaType': mediaType.toJson(),
+      if (mediaPath != null) 'mediaPath': mediaPath,
       'isSeeded': isSeeded,
+      'isSample': isSample,
       'createdAt': createdAt.toJson(),
     };
   }
@@ -236,8 +281,12 @@ class _MemoryImpl extends Memory {
     String? sourceUrl,
     _iosf6k9p.MemoryPermission? permission,
     required List<String> tags,
+    List<String>? hashtags,
     String? photoPath,
+    _ipbantcb.MemoryMediaType? mediaType,
+    String? mediaPath,
     bool? isSeeded,
+    bool? isSample,
     DateTime? createdAt,
   }) : super._(
          id: id,
@@ -252,8 +301,12 @@ class _MemoryImpl extends Memory {
          sourceUrl: sourceUrl,
          permission: permission,
          tags: tags,
+         hashtags: hashtags,
          photoPath: photoPath,
+         mediaType: mediaType,
+         mediaPath: mediaPath,
          isSeeded: isSeeded,
+         isSample: isSample,
          createdAt: createdAt,
        );
 
@@ -274,8 +327,12 @@ class _MemoryImpl extends Memory {
     Object? sourceUrl = _Undefined,
     _iosf6k9p.MemoryPermission? permission,
     List<String>? tags,
+    List<String>? hashtags = const _is.$UndefinedList<String>(),
     Object? photoPath = _Undefined,
+    _ipbantcb.MemoryMediaType? mediaType,
+    Object? mediaPath = _Undefined,
     bool? isSeeded,
+    bool? isSample,
     DateTime? createdAt,
   }) {
     return Memory(
@@ -293,8 +350,14 @@ class _MemoryImpl extends Memory {
       sourceUrl: sourceUrl is String? ? sourceUrl : this.sourceUrl,
       permission: permission ?? this.permission,
       tags: tags ?? this.tags.map((e0) => e0).toList(),
+      hashtags: hashtags is _is.UndefinedSentinel
+          ? this.hashtags?.map((e0) => e0).toList()
+          : hashtags,
       photoPath: photoPath is String? ? photoPath : this.photoPath,
+      mediaType: mediaType ?? this.mediaType,
+      mediaPath: mediaPath is String? ? mediaPath : this.mediaPath,
       isSeeded: isSeeded ?? this.isSeeded,
+      isSample: isSample ?? this.isSample,
       createdAt: createdAt ?? this.createdAt,
     );
   }
@@ -363,13 +426,35 @@ class MemoryUpdateTable extends _is.UpdateTable<MemoryTable> {
         value,
       );
 
+  _is.ColumnValue<List<String>, List<String>> hashtags(List<String>? value) =>
+      _is.ColumnValue(
+        table.hashtags,
+        value,
+      );
+
   _is.ColumnValue<String, String> photoPath(String? value) => _is.ColumnValue(
     table.photoPath,
     value,
   );
 
+  _is.ColumnValue<_ipbantcb.MemoryMediaType, _ipbantcb.MemoryMediaType>
+  mediaType(_ipbantcb.MemoryMediaType value) => _is.ColumnValue(
+    table.mediaType,
+    value,
+  );
+
+  _is.ColumnValue<String, String> mediaPath(String? value) => _is.ColumnValue(
+    table.mediaPath,
+    value,
+  );
+
   _is.ColumnValue<bool, bool> isSeeded(bool value) => _is.ColumnValue(
     table.isSeeded,
+    value,
+  );
+
+  _is.ColumnValue<bool, bool> isSample(bool value) => _is.ColumnValue(
+    table.isSample,
     value,
   );
 
@@ -431,12 +516,31 @@ class MemoryTable extends _is.Table<int?> {
       'tags',
       this,
     );
+    hashtags = _is.ColumnSerializable<List<String>>(
+      'hashtags',
+      this,
+    );
     photoPath = _is.ColumnString(
       'photoPath',
       this,
     );
+    mediaType = _is.ColumnEnum(
+      'mediaType',
+      this,
+      _is.EnumSerialization.byName,
+      hasDefault: true,
+    );
+    mediaPath = _is.ColumnString(
+      'mediaPath',
+      this,
+    );
     isSeeded = _is.ColumnBool(
       'isSeeded',
+      this,
+      hasDefault: true,
+    );
+    isSample = _is.ColumnBool(
+      'isSample',
       this,
       hasDefault: true,
     );
@@ -471,9 +575,17 @@ class MemoryTable extends _is.Table<int?> {
 
   late final _is.ColumnSerializable<List<String>> tags;
 
+  late final _is.ColumnSerializable<List<String>> hashtags;
+
   late final _is.ColumnString photoPath;
 
+  late final _is.ColumnEnum<_ipbantcb.MemoryMediaType> mediaType;
+
+  late final _is.ColumnString mediaPath;
+
   late final _is.ColumnBool isSeeded;
+
+  late final _is.ColumnBool isSample;
 
   late final _is.ColumnDateTime createdAt;
 
@@ -491,8 +603,12 @@ class MemoryTable extends _is.Table<int?> {
     sourceUrl,
     permission,
     tags,
+    hashtags,
     photoPath,
+    mediaType,
+    mediaPath,
     isSeeded,
+    isSample,
     createdAt,
   ];
 }

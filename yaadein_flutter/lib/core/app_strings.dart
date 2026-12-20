@@ -157,6 +157,12 @@ class AppStrings {
     AppLanguage.te => 'అన్వేషించు',
   };
 
+  static String navMyLocation(AppLanguage lang) => switch (lang) {
+    AppLanguage.en => 'My Location',
+    AppLanguage.hi => 'मेरा स्थान',
+    AppLanguage.te => 'నా స్థానం',
+  };
+
   static String navPin(AppLanguage lang) => switch (lang) {
     AppLanguage.en => 'Pin Memory',
     AppLanguage.hi => 'याद जोड़ें',

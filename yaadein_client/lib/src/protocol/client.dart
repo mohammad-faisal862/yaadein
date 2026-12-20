@@ -23,9 +23,14 @@ import 'package:yaadein_client/src/protocol/guest_join_result.dart'
 import 'package:yaadein_client/src/protocol/guest_profile.dart' as _ioszh1vn;
 import 'package:yaadein_client/src/protocol/history_answer.dart' as _itq7ahst;
 import 'package:yaadein_client/src/protocol/memory_category.dart' as _imxpuels;
+import 'package:yaadein_client/src/protocol/memory_media_type.dart'
+    as _ipriiyv6;
 import 'package:yaadein_client/src/protocol/memory_view.dart' as _i8d9f9sw;
+import 'package:yaadein_client/src/protocol/nearby_memory_item.dart'
+    as _iv605mpk;
 import 'package:yaadein_client/src/protocol/photo_upload_info.dart'
     as _i6fze3xb;
+import 'package:yaadein_client/src/protocol/place.dart' as _i4eyauzk;
 import 'package:yaadein_client/src/protocol/place_detail.dart' as _ix49hhtb;
 import 'package:yaadein_client/src/protocol/place_summary.dart' as _izsyrj19;
 import 'package:yaadein_client/src/protocol/then_now_view.dart' as _ihek8z11;
@@ -127,7 +132,8 @@ class EndpointHistory extends _isc.EndpointRef {
   );
 }
 
-/// Authenticated endpoint for pinning sourced memories and uploading photos.
+/// Authenticated endpoint for pinning sourced memories with optional photo,
+/// audio, or video attachments.
 /// {@category Endpoint}
 class EndpointMemory extends _isc.EndpointRef {
   EndpointMemory(_isc.EndpointCaller caller) : super(caller);
@@ -135,8 +141,42 @@ class EndpointMemory extends _isc.EndpointRef {
   @override
   String get name => 'memory';
 
-  /// Issues a scoped Serverpod storage upload description for a memory photo.
-  /// Allows only jpg, jpeg, png, or webp up to 5 MB.
+  /// Issues a scoped Serverpod storage upload description for a memory
+  /// attachment ([photo], [audio], or [video]), enforcing format, size, and
+  /// duration limits server-side.
+  _ida.Future<_i6fze3xb.PhotoUploadInfo> createMediaUploadDescription(
+    int placeId,
+    _ipriiyv6.MemoryMediaType mediaType,
+    String fileExtension,
+    int byteSize, {
+    int? durationSeconds,
+  }) => caller.callServerEndpoint<_i6fze3xb.PhotoUploadInfo>(
+    'memory',
+    'createMediaUploadDescription',
+    {
+      'placeId': placeId,
+      'mediaType': mediaType,
+      'fileExtension': fileExtension,
+      'byteSize': byteSize,
+      'durationSeconds': durationSeconds,
+    },
+  );
+
+  /// Verifies that an uploaded attachment belongs to the current user,
+  /// exists in storage, and matches the type's size limit.
+  _ida.Future<bool> verifyMediaUpload(
+    _ipriiyv6.MemoryMediaType mediaType,
+    String path,
+  ) => caller.callServerEndpoint<bool>(
+    'memory',
+    'verifyMediaUpload',
+    {
+      'mediaType': mediaType,
+      'path': path,
+    },
+  );
+
+  /// Backward-compatible helper for photo-only callers.
   _ida.Future<_i6fze3xb.PhotoUploadInfo> createPhotoUploadDescription(
     int placeId,
     String fileExtension,
@@ -151,8 +191,7 @@ class EndpointMemory extends _isc.EndpointRef {
     },
   );
 
-  /// Verifies that an uploaded photo belongs to the current user, exists in
-  /// storage, and is within the 5 MB limit.
+  /// Backward-compatible helper for photo-only verification.
   _ida.Future<bool> verifyPhotoUpload(String path) =>
       caller.callServerEndpoint<bool>(
         'memory',
@@ -160,8 +199,9 @@ class EndpointMemory extends _isc.EndpointRef {
         {'path': path},
       );
 
-  /// Pins a new sourced memory to [placeId]. All validation runs server-side
-  /// and author identity is derived strictly from the authenticated session.
+  /// Pins a new sourced memory to [placeId]. Requires a written summary ([body]),
+  /// a [source], 1–3 valid [hashtags], and [permissionConfirmed == true].
+  /// Author is derived strictly from the authenticated session.
   _ida.Future<_i8d9f9sw.MemoryView> pinMemory(
     int placeId,
     _imxpuels.MemoryCategory category,
@@ -171,6 +211,10 @@ class EndpointMemory extends _isc.EndpointRef {
     String source,
     bool permissionConfirmed, {
     String? photoPath,
+    required _ipriiyv6.MemoryMediaType mediaType,
+    String? mediaPath,
+    int? mediaDurationSeconds,
+    required List<String> hashtags,
   }) => caller.callServerEndpoint<_i8d9f9sw.MemoryView>(
     'memory',
     'pinMemory',
@@ -183,17 +227,72 @@ class EndpointMemory extends _isc.EndpointRef {
       'source': source,
       'permissionConfirmed': permissionConfirmed,
       'photoPath': photoPath,
+      'mediaType': mediaType,
+      'mediaPath': mediaPath,
+      'mediaDurationSeconds': mediaDurationSeconds,
+      'hashtags': hashtags,
+    },
+  );
+
+  /// Returns sourced, permitted memories from places within [radiusMeters]
+  /// of ([latitude], [longitude]), sorted nearest-first and optionally
+  /// filtered by [hashtags]. Never stores the caller's coordinates.
+  _ida.Future<List<_iv605mpk.NearbyMemoryItem>> getNearbyMemories(
+    double latitude,
+    double longitude,
+    double radiusMeters, {
+    required List<String> hashtags,
+    required int limit,
+    required int offset,
+  }) => caller.callServerEndpoint<List<_iv605mpk.NearbyMemoryItem>>(
+    'memory',
+    'getNearbyMemories',
+    {
+      'latitude': latitude,
+      'longitude': longitude,
+      'radiusMeters': radiusMeters,
+      'hashtags': hashtags,
+      'limit': limit,
+      'offset': offset,
     },
   );
 }
 
-/// Authenticated read endpoints for places, map pins, and sourced memories.
+/// Authenticated read, search, and creation endpoints for places.
 /// {@category Endpoint}
 class EndpointPlace extends _isc.EndpointRef {
   EndpointPlace(_isc.EndpointCaller caller) : super(caller);
 
   @override
   String get name => 'place';
+
+  /// Searches places by name across EN, HI, and TE (returns at most 5 matches).
+  _ida.Future<List<_i4eyauzk.Place>> searchPlaces(String query) =>
+      caller.callServerEndpoint<List<_i4eyauzk.Place>>(
+        'place',
+        'searchPlaces',
+        {'query': query},
+      );
+
+  /// Creates a new community place after validating coordinates, name length,
+  /// canonical tag, per-user daily rate limit, and 30 m duplicate check.
+  _ida.Future<_i4eyauzk.Place> createPlace(
+    String name,
+    String primaryTag,
+    double latitude,
+    double longitude, {
+    String? areaLabel,
+  }) => caller.callServerEndpoint<_i4eyauzk.Place>(
+    'place',
+    'createPlace',
+    {
+      'name': name,
+      'primaryTag': primaryTag,
+      'latitude': latitude,
+      'longitude': longitude,
+      'areaLabel': areaLabel,
+    },
+  );
 
   /// Lists all places sorted by distance from the viewer (when coordinates are
   /// provided), optionally filtered by a canonical tag (`historical`, `food`,

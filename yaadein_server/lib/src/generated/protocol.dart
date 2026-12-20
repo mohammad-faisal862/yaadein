@@ -17,6 +17,9 @@ import 'package:serverpod_auth_core_server/serverpod_auth_core_server.dart'
     as _iacs;
 import 'package:serverpod_auth_idp_server/serverpod_auth_idp_server.dart'
     as _iais;
+import 'package:yaadein_server/src/generated/nearby_memory_item.dart'
+    as _i0w9wpty;
+import 'package:yaadein_server/src/generated/place.dart' as _ix413ef7;
 import 'package:yaadein_server/src/generated/place_summary.dart' as _ie8tkjoo;
 import 'app_language.dart' as _ih6qz9bo;
 import 'guest_join_result.dart' as _iswydqqv;
@@ -25,10 +28,12 @@ import 'history_answer.dart' as _iqi46qx2;
 import 'history_citation.dart' as _ifks72uz;
 import 'memory.dart' as _imoxzp83;
 import 'memory_category.dart' as _ilezi8hb;
+import 'memory_media_type.dart' as _ipbantcb;
 import 'memory_permission.dart' as _iosf6k9p;
 import 'memory_translation.dart' as _icn0ilet;
 import 'memory_validation_exception.dart' as _ikq28gyp;
 import 'memory_view.dart' as _in3xdxo2;
+import 'nearby_memory_item.dart' as _ii3cbd1w;
 import 'photo_upload_info.dart' as _iegvy1ty;
 import 'place.dart' as _isaqapjx;
 import 'place_detail.dart' as _i3w85iyg;
@@ -42,10 +47,12 @@ export 'history_answer.dart';
 export 'history_citation.dart';
 export 'memory.dart';
 export 'memory_category.dart';
+export 'memory_media_type.dart';
 export 'memory_permission.dart';
 export 'memory_translation.dart';
 export 'memory_validation_exception.dart';
 export 'memory_view.dart';
+export 'nearby_memory_item.dart';
 export 'photo_upload_info.dart';
 export 'place.dart';
 export 'place_detail.dart';
@@ -73,10 +80,12 @@ class Protocol extends _is.DatabaseSerializationManager
           _is.getType<_ifks72uz.HistoryCitation>,
           _is.getType<_imoxzp83.Memory>,
           _is.getType<_ilezi8hb.MemoryCategory>,
+          _is.getType<_ipbantcb.MemoryMediaType>,
           _is.getType<_iosf6k9p.MemoryPermission>,
           _is.getType<_icn0ilet.MemoryTranslation>,
           _is.getType<_ikq28gyp.MemoryValidationException>,
           _is.getType<_in3xdxo2.MemoryView>,
+          _is.getType<_ii3cbd1w.NearbyMemoryItem>,
           _is.getType<_iegvy1ty.PhotoUploadInfo>,
           _is.getType<_isaqapjx.Place>,
           _is.getType<_i3w85iyg.PlaceDetail>,
@@ -90,10 +99,12 @@ class Protocol extends _is.DatabaseSerializationManager
           _is.getType<_ifks72uz.HistoryCitation?>,
           _is.getType<_imoxzp83.Memory?>,
           _is.getType<_ilezi8hb.MemoryCategory?>,
+          _is.getType<_ipbantcb.MemoryMediaType?>,
           _is.getType<_iosf6k9p.MemoryPermission?>,
           _is.getType<_icn0ilet.MemoryTranslation?>,
           _is.getType<_ikq28gyp.MemoryValidationException?>,
           _is.getType<_in3xdxo2.MemoryView?>,
+          _is.getType<_ii3cbd1w.NearbyMemoryItem?>,
           _is.getType<_iegvy1ty.PhotoUploadInfo?>,
           _is.getType<_isaqapjx.Place?>,
           _is.getType<_i3w85iyg.PlaceDetail?>,
@@ -102,9 +113,12 @@ class Protocol extends _is.DatabaseSerializationManager
           _is.getType<_ih7zymmu.ThenNowView?>,
           _is.getType<List<String>>,
           _is.getType<List<_ifks72uz.HistoryCitation>>,
+          _is.getType<List<String>?>,
           _is.getType<List<_in3xdxo2.MemoryView>>,
-          _is.getType<List<_ie8tkjoo.PlaceSummary>>,
           _is.getType<List<String>>,
+          _is.getType<List<_i0w9wpty.NearbyMemoryItem>>,
+          _is.getType<List<_ix413ef7.Place>>,
+          _is.getType<List<_ie8tkjoo.PlaceSummary>>,
         ],
         modules: const [
           _iais.Protocol.new,
@@ -119,10 +133,12 @@ class Protocol extends _is.DatabaseSerializationManager
           'HistoryCitation',
           'Memory',
           'MemoryCategory',
+          'MemoryMediaType',
           'MemoryPermission',
           'MemoryTranslation',
           'MemoryValidationException',
           'MemoryView',
+          'NearbyMemoryItem',
           'PhotoUploadInfo',
           'Place',
           'PlaceDetail',
@@ -296,13 +312,39 @@ class Protocol extends _is.DatabaseSerializationManager
           dartType: 'List<String>',
         ),
         _isp.ColumnDefinition(
+          name: 'hashtags',
+          columnType: _isp.ColumnType.json,
+          isNullable: true,
+          dartType: 'List<String>?',
+        ),
+        _isp.ColumnDefinition(
           name: 'photoPath',
           columnType: _isp.ColumnType.text,
           isNullable: true,
           dartType: 'String?',
         ),
         _isp.ColumnDefinition(
+          name: 'mediaType',
+          columnType: _isp.ColumnType.text,
+          isNullable: false,
+          dartType: 'protocol:MemoryMediaType',
+          columnDefault: '\'text\'',
+        ),
+        _isp.ColumnDefinition(
+          name: 'mediaPath',
+          columnType: _isp.ColumnType.text,
+          isNullable: true,
+          dartType: 'String?',
+        ),
+        _isp.ColumnDefinition(
           name: 'isSeeded',
+          columnType: _isp.ColumnType.boolean,
+          isNullable: false,
+          dartType: 'bool',
+          columnDefault: 'false',
+        ),
+        _isp.ColumnDefinition(
+          name: 'isSample',
           columnType: _isp.ColumnType.boolean,
           isNullable: false,
           dartType: 'bool',
@@ -574,6 +616,12 @@ class Protocol extends _is.DatabaseSerializationManager
           columnDefault: 'false',
         ),
         _isp.ColumnDefinition(
+          name: 'createdByProfileId',
+          columnType: _isp.ColumnType.bigint,
+          isNullable: true,
+          dartType: 'int?',
+        ),
+        _isp.ColumnDefinition(
           name: 'createdAt',
           columnType: _isp.ColumnType.timestampWithoutTimeZone,
           isNullable: false,
@@ -581,7 +629,18 @@ class Protocol extends _is.DatabaseSerializationManager
           columnDefault: 'now',
         ),
       ],
-      foreignKeys: [],
+      foreignKeys: [
+        _isp.ForeignKeyDefinition(
+          constraintName: 'place_fk_0',
+          columns: ['createdByProfileId'],
+          referenceTable: 'guest_profile',
+          referenceTableSchema: 'public',
+          referenceColumns: ['id'],
+          onUpdate: _isp.ForeignKeyAction.noAction,
+          onDelete: _isp.ForeignKeyAction.setNull,
+          matchType: null,
+        ),
+      ],
       indexes: [
         _isp.IndexDefinition(
           indexName: 'place__slug__unique_idx',
@@ -751,6 +810,9 @@ class Protocol extends _is.DatabaseSerializationManager
     if (t == _ilezi8hb.MemoryCategory) {
       return _ilezi8hb.MemoryCategory.fromJson(data) as T;
     }
+    if (t == _ipbantcb.MemoryMediaType) {
+      return _ipbantcb.MemoryMediaType.fromJson(data) as T;
+    }
     if (t == _iosf6k9p.MemoryPermission) {
       return _iosf6k9p.MemoryPermission.fromJson(data) as T;
     }
@@ -762,6 +824,9 @@ class Protocol extends _is.DatabaseSerializationManager
     }
     if (t == _in3xdxo2.MemoryView) {
       return _in3xdxo2.MemoryView.fromJson(data) as T;
+    }
+    if (t == _ii3cbd1w.NearbyMemoryItem) {
+      return _ii3cbd1w.NearbyMemoryItem.fromJson(data) as T;
     }
     if (t == _iegvy1ty.PhotoUploadInfo) {
       return _iegvy1ty.PhotoUploadInfo.fromJson(data) as T;
@@ -806,6 +871,10 @@ class Protocol extends _is.DatabaseSerializationManager
       return (data != null ? _ilezi8hb.MemoryCategory.fromJson(data) : null)
           as T;
     }
+    if (t == _is.getType<_ipbantcb.MemoryMediaType?>()) {
+      return (data != null ? _ipbantcb.MemoryMediaType.fromJson(data) : null)
+          as T;
+    }
     if (t == _is.getType<_iosf6k9p.MemoryPermission?>()) {
       return (data != null ? _iosf6k9p.MemoryPermission.fromJson(data) : null)
           as T;
@@ -822,6 +891,10 @@ class Protocol extends _is.DatabaseSerializationManager
     }
     if (t == _is.getType<_in3xdxo2.MemoryView?>()) {
       return (data != null ? _in3xdxo2.MemoryView.fromJson(data) : null) as T;
+    }
+    if (t == _is.getType<_ii3cbd1w.NearbyMemoryItem?>()) {
+      return (data != null ? _ii3cbd1w.NearbyMemoryItem.fromJson(data) : null)
+          as T;
     }
     if (t == _is.getType<_iegvy1ty.PhotoUploadInfo?>()) {
       return (data != null ? _iegvy1ty.PhotoUploadInfo.fromJson(data) : null)
@@ -851,10 +924,29 @@ class Protocol extends _is.DatabaseSerializationManager
               .toList()
           as T;
     }
+    if (t == _is.getType<List<String>?>()) {
+      return (data != null
+              ? (data as List).map((e) => deserialize<String>(e)).toList()
+              : null)
+          as T;
+    }
     if (t == List<_in3xdxo2.MemoryView>) {
       return (data as List)
               .map((e) => deserialize<_in3xdxo2.MemoryView>(e))
               .toList()
+          as T;
+    }
+    if (t == List<String>) {
+      return (data as List).map((e) => deserialize<String>(e)).toList() as T;
+    }
+    if (t == List<_i0w9wpty.NearbyMemoryItem>) {
+      return (data as List)
+              .map((e) => deserialize<_i0w9wpty.NearbyMemoryItem>(e))
+              .toList()
+          as T;
+    }
+    if (t == List<_ix413ef7.Place>) {
+      return (data as List).map((e) => deserialize<_ix413ef7.Place>(e)).toList()
           as T;
     }
     if (t == List<_ie8tkjoo.PlaceSummary>) {
@@ -862,9 +954,6 @@ class Protocol extends _is.DatabaseSerializationManager
               .map((e) => deserialize<_ie8tkjoo.PlaceSummary>(e))
               .toList()
           as T;
-    }
-    if (t == List<String>) {
-      return (data as List).map((e) => deserialize<String>(e)).toList() as T;
     }
     final modules = deserializationMetadata.modulesForDeserialization(
       t,
@@ -888,10 +977,12 @@ class Protocol extends _is.DatabaseSerializationManager
       _ifks72uz.HistoryCitation => 'HistoryCitation',
       _imoxzp83.Memory => 'Memory',
       _ilezi8hb.MemoryCategory => 'MemoryCategory',
+      _ipbantcb.MemoryMediaType => 'MemoryMediaType',
       _iosf6k9p.MemoryPermission => 'MemoryPermission',
       _icn0ilet.MemoryTranslation => 'MemoryTranslation',
       _ikq28gyp.MemoryValidationException => 'MemoryValidationException',
       _in3xdxo2.MemoryView => 'MemoryView',
+      _ii3cbd1w.NearbyMemoryItem => 'NearbyMemoryItem',
       _iegvy1ty.PhotoUploadInfo => 'PhotoUploadInfo',
       _isaqapjx.Place => 'Place',
       _i3w85iyg.PlaceDetail => 'PlaceDetail',
@@ -926,6 +1017,8 @@ class Protocol extends _is.DatabaseSerializationManager
         return 'Memory';
       case _ilezi8hb.MemoryCategory():
         return 'MemoryCategory';
+      case _ipbantcb.MemoryMediaType():
+        return 'MemoryMediaType';
       case _iosf6k9p.MemoryPermission():
         return 'MemoryPermission';
       case _icn0ilet.MemoryTranslation():
@@ -934,6 +1027,8 @@ class Protocol extends _is.DatabaseSerializationManager
         return 'MemoryValidationException';
       case _in3xdxo2.MemoryView():
         return 'MemoryView';
+      case _ii3cbd1w.NearbyMemoryItem():
+        return 'NearbyMemoryItem';
       case _iegvy1ty.PhotoUploadInfo():
         return 'PhotoUploadInfo';
       case _isaqapjx.Place():
@@ -993,6 +1088,9 @@ class Protocol extends _is.DatabaseSerializationManager
     if (dataClassName == 'MemoryCategory') {
       return deserialize<_ilezi8hb.MemoryCategory>(data['data']);
     }
+    if (dataClassName == 'MemoryMediaType') {
+      return deserialize<_ipbantcb.MemoryMediaType>(data['data']);
+    }
     if (dataClassName == 'MemoryPermission') {
       return deserialize<_iosf6k9p.MemoryPermission>(data['data']);
     }
@@ -1004,6 +1102,9 @@ class Protocol extends _is.DatabaseSerializationManager
     }
     if (dataClassName == 'MemoryView') {
       return deserialize<_in3xdxo2.MemoryView>(data['data']);
+    }
+    if (dataClassName == 'NearbyMemoryItem') {
+      return deserialize<_ii3cbd1w.NearbyMemoryItem>(data['data']);
     }
     if (dataClassName == 'PhotoUploadInfo') {
       return deserialize<_iegvy1ty.PhotoUploadInfo>(data['data']);

@@ -14,6 +14,7 @@ import 'package:serverpod_client/serverpod_client.dart' as _isc;
 import 'package:yaadein_client/src/protocol/protocol.dart' as _ii28pb1d;
 import 'app_language.dart' as _ih6qz9bo;
 import 'memory_category.dart' as _ilezi8hb;
+import 'memory_media_type.dart' as _ipbantcb;
 import 'memory_permission.dart' as _iosf6k9p;
 
 abstract class Memory
@@ -31,11 +32,17 @@ abstract class Memory
     this.sourceUrl,
     _iosf6k9p.MemoryPermission? permission,
     required this.tags,
+    this.hashtags,
     this.photoPath,
+    _ipbantcb.MemoryMediaType? mediaType,
+    this.mediaPath,
     bool? isSeeded,
+    bool? isSample,
     DateTime? createdAt,
   }) : permission = permission ?? _iosf6k9p.MemoryPermission.publicShare,
+       mediaType = mediaType ?? _ipbantcb.MemoryMediaType.text,
        isSeeded = isSeeded ?? false,
+       isSample = isSample ?? false,
        createdAt = createdAt ?? DateTime.now();
 
   factory Memory({
@@ -51,8 +58,12 @@ abstract class Memory
     String? sourceUrl,
     _iosf6k9p.MemoryPermission? permission,
     required List<String> tags,
+    List<String>? hashtags,
     String? photoPath,
+    _ipbantcb.MemoryMediaType? mediaType,
+    String? mediaPath,
     bool? isSeeded,
+    bool? isSample,
     DateTime? createdAt,
   }) = _MemoryImpl;
 
@@ -80,10 +91,24 @@ abstract class Memory
       tags: _ii28pb1d.Protocol().deserialize<List<String>>(
         jsonSerialization['tags'],
       ),
+      hashtags: jsonSerialization['hashtags'] == null
+          ? null
+          : _ii28pb1d.Protocol().deserialize<List<String>>(
+              jsonSerialization['hashtags'],
+            ),
       photoPath: jsonSerialization['photoPath'] as String?,
+      mediaType: jsonSerialization['mediaType'] == null
+          ? null
+          : _ipbantcb.MemoryMediaType.fromJson(
+              (jsonSerialization['mediaType'] as String),
+            ),
+      mediaPath: jsonSerialization['mediaPath'] as String?,
       isSeeded: jsonSerialization['isSeeded'] == null
           ? null
           : _isc.BoolJsonExtension.fromJson(jsonSerialization['isSeeded']),
+      isSample: jsonSerialization['isSample'] == null
+          ? null
+          : _isc.BoolJsonExtension.fromJson(jsonSerialization['isSample']),
       createdAt: jsonSerialization['createdAt'] == null
           ? null
           : _isc.DateTimeJsonExtension.fromJson(jsonSerialization['createdAt']),
@@ -117,9 +142,17 @@ abstract class Memory
 
   List<String> tags;
 
+  List<String>? hashtags;
+
   String? photoPath;
 
+  _ipbantcb.MemoryMediaType mediaType;
+
+  String? mediaPath;
+
   bool isSeeded;
+
+  bool isSample;
 
   DateTime createdAt;
 
@@ -139,8 +172,12 @@ abstract class Memory
     String? sourceUrl,
     _iosf6k9p.MemoryPermission? permission,
     List<String>? tags,
+    List<String>? hashtags = const _isc.$UndefinedList<String>(),
     String? photoPath,
+    _ipbantcb.MemoryMediaType? mediaType,
+    String? mediaPath,
     bool? isSeeded,
+    bool? isSample,
     DateTime? createdAt,
   });
   @override
@@ -159,8 +196,12 @@ abstract class Memory
       if (sourceUrl != null) 'sourceUrl': sourceUrl,
       'permission': permission.toJson(),
       'tags': tags.toJson(),
+      if (hashtags != null) 'hashtags': hashtags?.toJson(),
       if (photoPath != null) 'photoPath': photoPath,
+      'mediaType': mediaType.toJson(),
+      if (mediaPath != null) 'mediaPath': mediaPath,
       'isSeeded': isSeeded,
+      'isSample': isSample,
       'createdAt': createdAt.toJson(),
     };
   }
@@ -181,8 +222,12 @@ abstract class Memory
       if (sourceUrl != null) 'sourceUrl': sourceUrl,
       'permission': permission.toJson(),
       'tags': tags.toJson(),
+      if (hashtags != null) 'hashtags': hashtags?.toJson(),
       if (photoPath != null) 'photoPath': photoPath,
+      'mediaType': mediaType.toJson(),
+      if (mediaPath != null) 'mediaPath': mediaPath,
       'isSeeded': isSeeded,
+      'isSample': isSample,
       'createdAt': createdAt.toJson(),
     };
   }
@@ -209,8 +254,12 @@ class _MemoryImpl extends Memory {
     String? sourceUrl,
     _iosf6k9p.MemoryPermission? permission,
     required List<String> tags,
+    List<String>? hashtags,
     String? photoPath,
+    _ipbantcb.MemoryMediaType? mediaType,
+    String? mediaPath,
     bool? isSeeded,
+    bool? isSample,
     DateTime? createdAt,
   }) : super._(
          id: id,
@@ -225,8 +274,12 @@ class _MemoryImpl extends Memory {
          sourceUrl: sourceUrl,
          permission: permission,
          tags: tags,
+         hashtags: hashtags,
          photoPath: photoPath,
+         mediaType: mediaType,
+         mediaPath: mediaPath,
          isSeeded: isSeeded,
+         isSample: isSample,
          createdAt: createdAt,
        );
 
@@ -247,8 +300,12 @@ class _MemoryImpl extends Memory {
     Object? sourceUrl = _Undefined,
     _iosf6k9p.MemoryPermission? permission,
     List<String>? tags,
+    List<String>? hashtags = const _isc.$UndefinedList<String>(),
     Object? photoPath = _Undefined,
+    _ipbantcb.MemoryMediaType? mediaType,
+    Object? mediaPath = _Undefined,
     bool? isSeeded,
+    bool? isSample,
     DateTime? createdAt,
   }) {
     return Memory(
@@ -266,8 +323,14 @@ class _MemoryImpl extends Memory {
       sourceUrl: sourceUrl is String? ? sourceUrl : this.sourceUrl,
       permission: permission ?? this.permission,
       tags: tags ?? this.tags.map((e0) => e0).toList(),
+      hashtags: hashtags is _isc.UndefinedSentinel
+          ? this.hashtags?.map((e0) => e0).toList()
+          : hashtags,
       photoPath: photoPath is String? ? photoPath : this.photoPath,
+      mediaType: mediaType ?? this.mediaType,
+      mediaPath: mediaPath is String? ? mediaPath : this.mediaPath,
       isSeeded: isSeeded ?? this.isSeeded,
+      isSample: isSample ?? this.isSample,
       createdAt: createdAt ?? this.createdAt,
     );
   }

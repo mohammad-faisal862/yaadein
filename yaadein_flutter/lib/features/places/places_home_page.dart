@@ -17,10 +17,9 @@ import '../../../widgets/venue_switcher_sheet.dart';
 import '../location/location_permission_page.dart';
 import '../place_detail/place_detail_page.dart';
 import 'widgets/places_list_view.dart';
-import 'widgets/places_map_view.dart';
 
 /// Main Explore screen: GPS / Simulate Walking / Venue Switcher, favourite
-/// tags & nearby 150 m prompts, canonical tag filters, and List / Map toggle.
+/// tags & nearby 150 m prompts, canonical tag filters, and nearest-first list.
 class PlacesHomePage extends StatefulWidget {
   final SessionProvider sessionProvider;
   final PlacesProvider placesProvider;
@@ -144,7 +143,6 @@ class _PlacesHomePageState extends State<PlacesHomePage> {
         final lang = widget.sessionProvider.language;
         final profile = widget.sessionProvider.profile;
         final favTags = profile?.favouriteTags ?? const <String>[];
-        final mode = widget.placesProvider.viewMode;
         final selectedTag = widget.placesProvider.selectedTag;
         final nearbyMatch = widget.placesProvider.findNearbyPrompt(favTags);
         final locationError = widget.locationProvider.statusError;
@@ -303,36 +301,6 @@ class _PlacesHomePageState extends State<PlacesHomePage> {
                         icon: Icons.directions_walk_rounded,
                         active: widget.locationProvider.isSimulatingWalk,
                         onTap: _openSimulateWalk,
-                      ),
-                      const SizedBox(width: 6),
-                      Container(
-                        padding: const EdgeInsets.all(3),
-                        decoration: BoxDecoration(
-                          color: YaadeinColors.cardMuted,
-                          borderRadius: BorderRadius.circular(12),
-                          border: Border.all(color: YaadeinColors.border),
-                        ),
-                        child: Row(
-                          mainAxisSize: MainAxisSize.min,
-                          children: [
-                            _ModeButton(
-                              icon: Icons.view_agenda_outlined,
-                              label: AppStrings.listLabel(lang),
-                              selected: mode == PlacesViewMode.list,
-                              onTap: () => widget.placesProvider.setViewMode(
-                                PlacesViewMode.list,
-                              ),
-                            ),
-                            _ModeButton(
-                              icon: Icons.map_outlined,
-                              label: AppStrings.mapLabel(lang),
-                              selected: mode == PlacesViewMode.map,
-                              onTap: () => widget.placesProvider.setViewMode(
-                                PlacesViewMode.map,
-                              ),
-                            ),
-                          ],
-                        ),
                       ),
                     ],
                   ),
@@ -499,9 +467,9 @@ class _PlacesHomePageState extends State<PlacesHomePage> {
                 ),
                 const SizedBox(height: 10),
 
-                // Main content area: List or Map.
+                // Main content area: nearest-first places list.
                 Expanded(
-                  child: _buildBody(lang, mode),
+                  child: _buildBody(lang),
                 ),
               ],
             ),
@@ -511,7 +479,7 @@ class _PlacesHomePageState extends State<PlacesHomePage> {
     );
   }
 
-  Widget _buildBody(AppLanguage lang, PlacesViewMode mode) {
+  Widget _buildBody(AppLanguage lang) {
     if (widget.placesProvider.isLoadingPlaces &&
         widget.placesProvider.places.isEmpty) {
       return const Center(
@@ -523,18 +491,6 @@ class _PlacesHomePageState extends State<PlacesHomePage> {
       return ErrorStateView(
         message: widget.placesProvider.placesError!,
         onRetry: _reloadPlaces,
-      );
-    }
-
-    if (mode == PlacesViewMode.map) {
-      return PlacesMapView(
-        places: widget.placesProvider.places,
-        userLatitude: widget.locationProvider.latitude,
-        userLongitude: widget.locationProvider.longitude,
-        accuracyMeters: widget.locationProvider.accuracyMeters,
-        locationMode: widget.locationProvider.mode,
-        language: lang,
-        onSelectPlace: _openPlace,
       );
     }
 
@@ -580,54 +536,6 @@ class _QuickIconBtn extends StatelessWidget {
         ),
         constraints: const BoxConstraints(minWidth: 38, minHeight: 38),
         padding: EdgeInsets.zero,
-      ),
-    );
-  }
-}
-
-class _ModeButton extends StatelessWidget {
-  final IconData icon;
-  final String label;
-  final bool selected;
-  final VoidCallback onTap;
-
-  const _ModeButton({
-    required this.icon,
-    required this.label,
-    required this.selected,
-    required this.onTap,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    return GestureDetector(
-      onTap: onTap,
-      child: AnimatedContainer(
-        duration: const Duration(milliseconds: 180),
-        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
-        decoration: BoxDecoration(
-          color: selected ? YaadeinColors.ink : Colors.transparent,
-          borderRadius: BorderRadius.circular(9),
-        ),
-        child: Row(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Icon(
-              icon,
-              size: 14,
-              color: selected ? Colors.white : YaadeinColors.inkMuted,
-            ),
-            const SizedBox(width: 4),
-            Text(
-              label,
-              style: TextStyle(
-                fontSize: 12,
-                fontWeight: FontWeight.w700,
-                color: selected ? Colors.white : YaadeinColors.inkMuted,
-              ),
-            ),
-          ],
-        ),
       ),
     );
   }

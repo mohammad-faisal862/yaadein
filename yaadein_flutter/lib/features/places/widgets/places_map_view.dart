@@ -23,6 +23,7 @@ class PlacesMapView extends StatefulWidget {
   final LocationSourceMode locationMode;
   final AppLanguage language;
   final ValueChanged<Place> onSelectPlace;
+  final VoidCallback? onBlueDotTap;
 
   const PlacesMapView({
     super.key,
@@ -33,6 +34,7 @@ class PlacesMapView extends StatefulWidget {
     required this.locationMode,
     required this.language,
     required this.onSelectPlace,
+    this.onBlueDotTap,
   });
 
   @override
@@ -311,30 +313,33 @@ class _PlacesMapViewState extends State<PlacesMapView>
           ),
         );
       }),
-      // User's blue dot rendered on top.
+      // User's blue dot rendered on top (tappable to view spot memories).
       Marker(
         point: userPoint,
-        width: 36,
-        height: 36,
-        child: Container(
-          decoration: BoxDecoration(
-            color: const Color(0xFF2563EB).withValues(alpha: 0.22),
-            shape: BoxShape.circle,
-          ),
-          alignment: Alignment.center,
+        width: 40,
+        height: 40,
+        child: GestureDetector(
+          onTap: widget.onBlueDotTap,
           child: Container(
-            width: 16,
-            height: 16,
             decoration: BoxDecoration(
-              color: const Color(0xFF2563EB),
+              color: const Color(0xFF2563EB).withValues(alpha: 0.22),
               shape: BoxShape.circle,
-              border: Border.all(color: Colors.white, width: 3),
-              boxShadow: [
-                BoxShadow(
-                  color: const Color(0xFF2563EB).withValues(alpha: 0.45),
-                  blurRadius: 6,
-                ),
-              ],
+            ),
+            alignment: Alignment.center,
+            child: Container(
+              width: 16,
+              height: 16,
+              decoration: BoxDecoration(
+                color: const Color(0xFF2563EB),
+                shape: BoxShape.circle,
+                border: Border.all(color: Colors.white, width: 3),
+                boxShadow: [
+                  BoxShadow(
+                    color: const Color(0xFF2563EB).withValues(alpha: 0.45),
+                    blurRadius: 6,
+                  ),
+                ],
+              ),
             ),
           ),
         ),

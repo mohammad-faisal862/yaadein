@@ -27,6 +27,8 @@ key.properties
 # Local upload folders
 uploads/
 yaadein_server/uploads/
+seed_media/
+yaadein_server/seed_media/
 
 # IDE & local agent config folders
 .idea/

@@ -4,7 +4,7 @@ import 'package:yaadein_client/yaadein_client.dart';
 import '../../core/app_strings.dart';
 import '../../core/app_theme.dart';
 import '../../providers/session_provider.dart';
-import '../../widgets/demo_image_banner.dart';
+import 'widgets/join_hero_slideshow.dart';
 
 /// Anonymous nickname-only onboarding — no email or password required.
 class JoinPage extends StatefulWidget {
@@ -54,42 +54,7 @@ class _JoinPageState extends State<JoinPage> {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Stack(
-                        children: [
-                          const DemoImageBanner(
-                            primaryTag: 'historical',
-                            yearLabel: 'HYDERABAD ATLAS',
-                            height: 190,
-                            showDemoBadge: true,
-                            borderRadius: BorderRadius.all(Radius.circular(24)),
-                          ),
-                          Positioned(
-                            left: 18,
-                            right: 18,
-                            bottom: 18,
-                            child: Column(
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              children: [
-                                Text(
-                                  'Yaadein',
-                                  style: textTheme.displayLarge?.copyWith(
-                                    color: Colors.white,
-                                    fontSize: 40,
-                                  ),
-                                ),
-                                const SizedBox(height: 4),
-                                Text(
-                                  'Hidden in Plain Sight · Sourced stories in your language',
-                                  style: textTheme.bodyMedium?.copyWith(
-                                    color: Colors.white.withValues(alpha: 0.92),
-                                    fontWeight: FontWeight.w500,
-                                  ),
-                                ),
-                              ],
-                            ),
-                          ),
-                        ],
-                      ),
+                      const JoinHeroSlideshow(),
                       const SizedBox(height: 26),
                       Text(
                         'Join as an explorer',

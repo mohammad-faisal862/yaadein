@@ -7,3 +7,5 @@ fields:
   isTranslated: bool
   primaryTag: String
   photoUrl: String?
+  mediaType: MemoryMediaType, default=text
+  mediaUrl: String?

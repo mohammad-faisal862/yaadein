@@ -15,6 +15,21 @@ const List<String> kFavouriteTags = <String>[
 /// Radius (in meters) within which a matching place triggers a nearby prompt.
 const double kNearbyPromptRadiusMeters = 150.0;
 
+/// Fixed list of 11 memory & interest hashtags.
+const List<String> kMemoryHashtags = <String>[
+  'food',
+  'mystery',
+  'horror',
+  'enjoy',
+  'cricket',
+  'sports',
+  'study',
+  'movie',
+  'songs',
+  'dance',
+  'college',
+];
+
 /// Maps each [MemoryCategory] to one of the 5 canonical favourite tags.
 String primaryTagForCategory(MemoryCategory category) {
   switch (category) {
@@ -104,6 +119,13 @@ class VenuePreset {
 
 const List<VenuePreset> kVenuePresets = <VenuePreset>[
   VenuePreset(
+    id: 'cmrtc',
+    label: 'CMR Technical Campus',
+    subtitle: 'Kandlakoya, Medchal, Telangana',
+    latitude: 17.5971,
+    longitude: 78.4862,
+  ),
+  VenuePreset(
     id: 'charminar',
     label: 'Old City — Charminar',
     subtitle: 'Near Charminar, Laad Bazaar & Nimrah',
@@ -137,4 +159,40 @@ String formatDistance(double meters) {
   if (meters <= 0) return '—';
   if (meters < 1000) return '${meters.round()} m';
   return '${(meters / 1000).toStringAsFixed(1)} km';
+}
+
+/// Detects language (`en`, `hi`, `te`) by counting Unicode script letters:
+/// Devanagari (U+0900–U+097F), Telugu (U+0C00–U+0C7F), and Latin.
+///
+/// Known limit: Hindi or Telugu written in English/Latin letters (e.g.
+/// Hinglish) is detected as English (`AppLanguage.en`). Defaults to `en` when
+/// no letters are present.
+AppLanguage detectLanguageFromScript(String text) {
+  var devanagariCount = 0;
+  var teluguCount = 0;
+  var latinCount = 0;
+
+  for (final rune in text.runes) {
+    if (rune >= 0x0900 && rune <= 0x097F) {
+      devanagariCount++;
+    } else if (rune >= 0x0C00 && rune <= 0x0C7F) {
+      teluguCount++;
+    } else if ((rune >= 0x0041 && rune <= 0x005A) ||
+        (rune >= 0x0061 && rune <= 0x007A) ||
+        (rune >= 0x00C0 && rune <= 0x024F)) {
+      latinCount++;
+    }
+  }
+
+  if (devanagariCount == 0 && teluguCount == 0 && latinCount == 0) {
+    return AppLanguage.en;
+  }
+
+  if (devanagariCount > teluguCount && devanagariCount > latinCount) {
+    return AppLanguage.hi;
+  }
+  if (teluguCount > devanagariCount && teluguCount > latinCount) {
+    return AppLanguage.te;
+  }
+  return AppLanguage.en;
 }

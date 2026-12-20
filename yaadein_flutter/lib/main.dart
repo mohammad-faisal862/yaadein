@@ -7,7 +7,6 @@ import 'features/shell/main_shell_page.dart';
 import 'providers/location_provider.dart';
 import 'providers/places_provider.dart';
 import 'providers/session_provider.dart';
-import 'widgets/preview_system_bar.dart';
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -24,9 +23,6 @@ class YaadeinApp extends StatefulWidget {
 
 class _YaadeinAppState extends State<YaadeinApp> {
   final GlobalKey<NavigatorState> _navigatorKey = GlobalKey<NavigatorState>();
-  final GlobalKey<MainShellPageState> _shellKey =
-      GlobalKey<MainShellPageState>();
-  final ValueNotifier<int> _tabIndexNotifier = ValueNotifier<int>(0);
   final SessionProvider _sessionProvider = SessionProvider();
   final PlacesProvider _placesProvider = PlacesProvider();
   final LocationProvider _locationProvider = LocationProvider();
@@ -41,7 +37,6 @@ class _YaadeinAppState extends State<YaadeinApp> {
   @override
   void dispose() {
     _sessionProvider.removeListener(_onSessionChanged);
-    _tabIndexNotifier.dispose();
     _sessionProvider.dispose();
     _placesProvider.dispose();
     _locationProvider.dispose();
@@ -52,40 +47,7 @@ class _YaadeinAppState extends State<YaadeinApp> {
     if (!_sessionProvider.isJoined && !_sessionProvider.isBootstrapping) {
       // Clear any pushed routes so Back on Join cannot return to a logged-in screen.
       _navigatorKey.currentState?.popUntil((route) => route.isFirst);
-      _tabIndexNotifier.value = 0;
     }
-  }
-
-  Future<void> _handlePreviewBack() async {
-    final nav = _navigatorKey.currentState;
-    if (nav != null && nav.canPop()) {
-      await nav.maybePop();
-      return;
-    }
-    await _shellKey.currentState?.handleBackPressed();
-  }
-
-  void _handlePreviewHome() {
-    _navigatorKey.currentState?.popUntil((route) => route.isFirst);
-    _tabIndexNotifier.value = 0;
-  }
-
-  void _handlePreviewMenu() {
-    final overlayContext = _navigatorKey.currentContext;
-    if (overlayContext == null) return;
-    showPreviewMenuSheet(
-      overlayContext,
-      sessionProvider: _sessionProvider,
-      onPinMemory: () {
-        _navigatorKey.currentState?.popUntil((route) => route.isFirst);
-        _tabIndexNotifier.value = 1;
-      },
-      onProfile: () {
-        _navigatorKey.currentState?.popUntil((route) => route.isFirst);
-        _tabIndexNotifier.value = 2;
-      },
-      onLogout: _sessionProvider.signOut,
-    );
   }
 
   @override
@@ -95,31 +57,6 @@ class _YaadeinAppState extends State<YaadeinApp> {
       title: 'Yaadein',
       debugShowCheckedModeBanner: false,
       theme: AppTheme.light(),
-      builder: (context, child) {
-        if (child == null) return const SizedBox.shrink();
-        return ListenableBuilder(
-          listenable: _sessionProvider,
-          builder: (context, _) {
-            final showBar =
-                shouldShowPreviewSystemBar() &&
-                _sessionProvider.isJoined &&
-                !_sessionProvider.isBootstrapping;
-
-            if (!showBar) return child;
-
-            return Column(
-              children: [
-                Expanded(child: child),
-                PreviewSystemBar(
-                  onBack: _handlePreviewBack,
-                  onHome: _handlePreviewHome,
-                  onMenu: _handlePreviewMenu,
-                ),
-              ],
-            );
-          },
-        );
-      },
       home: ListenableBuilder(
         listenable: _sessionProvider,
         builder: (context, _) {
@@ -138,11 +75,9 @@ class _YaadeinAppState extends State<YaadeinApp> {
           }
 
           return MainShellPage(
-            key: _shellKey,
             sessionProvider: _sessionProvider,
             placesProvider: _placesProvider,
             locationProvider: _locationProvider,
-            tabIndexNotifier: _tabIndexNotifier,
           );
         },
       ),

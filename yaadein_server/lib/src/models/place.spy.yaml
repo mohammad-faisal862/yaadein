@@ -23,4 +23,5 @@ fields:
   photoSourceUrl: String?
   isDemoImage: bool, default=true
   isSeeded: bool, default=false
+  createdByProfileId: int?, relation(parent=guest_profile, onDelete=SetNull)
   createdAt: DateTime, default=now

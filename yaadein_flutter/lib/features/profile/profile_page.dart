@@ -5,7 +5,6 @@ import '../../core/app_strings.dart';
 import '../../core/app_theme.dart';
 import '../../providers/session_provider.dart';
 import '../../widgets/language_switcher.dart';
-import '../../widgets/tag_chip.dart';
 
 /// Profile tab: shows guest nickname, EN/HI/TE language switcher,
 /// server-persisted favourite tags, and Log out button.
@@ -160,13 +159,30 @@ class ProfilePage extends StatelessWidget {
                               Wrap(
                                 spacing: 8,
                                 runSpacing: 8,
-                                children: kFavouriteTags.map((tag) {
+                                children: kMemoryHashtags.map((tag) {
                                   final selected = favTags.contains(tag);
-                                  return TagChip(
-                                    tag: tag,
-                                    language: lang,
+                                  return FilterChip(
+                                    label: Text('#$tag'),
                                     selected: selected,
-                                    onTap: () => _toggleTag(context, tag),
+                                    selectedColor: YaadeinColors.terracotta,
+                                    backgroundColor: YaadeinColors.parchment,
+                                    checkmarkColor: Colors.white,
+                                    labelStyle: TextStyle(
+                                      fontSize: 12.5,
+                                      fontWeight: FontWeight.w600,
+                                      color: selected
+                                          ? Colors.white
+                                          : YaadeinColors.ink,
+                                    ),
+                                    side: BorderSide(
+                                      color: selected
+                                          ? YaadeinColors.terracotta
+                                          : YaadeinColors.border,
+                                    ),
+                                    shape: RoundedRectangleBorder(
+                                      borderRadius: BorderRadius.circular(999),
+                                    ),
+                                    onSelected: (_) => _toggleTag(context, tag),
                                   );
                                 }).toList(),
                               ),

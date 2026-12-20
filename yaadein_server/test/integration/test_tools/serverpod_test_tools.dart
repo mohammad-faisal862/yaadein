@@ -23,9 +23,14 @@ import 'package:yaadein_server/src/generated/guest_join_result.dart'
 import 'package:yaadein_server/src/generated/guest_profile.dart' as _inttzv9z;
 import 'package:yaadein_server/src/generated/history_answer.dart' as _i36o6o23;
 import 'package:yaadein_server/src/generated/memory_category.dart' as _i6zz1wl7;
+import 'package:yaadein_server/src/generated/memory_media_type.dart'
+    as _ik50x9ck;
 import 'package:yaadein_server/src/generated/memory_view.dart' as _i0rjps0o;
+import 'package:yaadein_server/src/generated/nearby_memory_item.dart'
+    as _i0w9wpty;
 import 'package:yaadein_server/src/generated/photo_upload_info.dart'
     as _izptxbox;
+import 'package:yaadein_server/src/generated/place.dart' as _ix413ef7;
 import 'package:yaadein_server/src/generated/place_detail.dart' as _ino7crma;
 import 'package:yaadein_server/src/generated/place_summary.dart' as _ie8tkjoo;
 import 'package:yaadein_server/src/generated/then_now_view.dart' as _in7b4y48;
@@ -361,6 +366,82 @@ class _MemoryEndpoint {
 
   final _is.SerializationManager _serializationManager;
 
+  _ida.Future<_izptxbox.PhotoUploadInfo> createMediaUploadDescription(
+    _ist.TestSessionBuilder sessionBuilder,
+    int placeId,
+    _ik50x9ck.MemoryMediaType mediaType,
+    String fileExtension,
+    int byteSize, {
+    int? durationSeconds,
+  }) async {
+    return _ist.callAwaitableFunctionAndHandleExceptions(() async {
+      var _localUniqueSession =
+          (sessionBuilder as _ist.InternalTestSessionBuilder).internalBuild(
+            endpoint: 'memory',
+            method: 'createMediaUploadDescription',
+          );
+      try {
+        var _localCallContext = await _endpointDispatch.getMethodCallContext(
+          createSessionCallback: (_) => _localUniqueSession,
+          endpointPath: 'memory',
+          methodName: 'createMediaUploadDescription',
+          parameters: _ist.testObjectToJson({
+            'placeId': placeId,
+            'mediaType': mediaType,
+            'fileExtension': fileExtension,
+            'byteSize': byteSize,
+            'durationSeconds': durationSeconds,
+          }),
+          serializationManager: _serializationManager,
+        );
+        var _localReturnValue =
+            await (_localCallContext.method.call(
+                  _localUniqueSession,
+                  _localCallContext.arguments,
+                )
+                as _ida.Future<_izptxbox.PhotoUploadInfo>);
+        return _localReturnValue;
+      } finally {
+        await _localUniqueSession.close();
+      }
+    });
+  }
+
+  _ida.Future<bool> verifyMediaUpload(
+    _ist.TestSessionBuilder sessionBuilder,
+    _ik50x9ck.MemoryMediaType mediaType,
+    String path,
+  ) async {
+    return _ist.callAwaitableFunctionAndHandleExceptions(() async {
+      var _localUniqueSession =
+          (sessionBuilder as _ist.InternalTestSessionBuilder).internalBuild(
+            endpoint: 'memory',
+            method: 'verifyMediaUpload',
+          );
+      try {
+        var _localCallContext = await _endpointDispatch.getMethodCallContext(
+          createSessionCallback: (_) => _localUniqueSession,
+          endpointPath: 'memory',
+          methodName: 'verifyMediaUpload',
+          parameters: _ist.testObjectToJson({
+            'mediaType': mediaType,
+            'path': path,
+          }),
+          serializationManager: _serializationManager,
+        );
+        var _localReturnValue =
+            await (_localCallContext.method.call(
+                  _localUniqueSession,
+                  _localCallContext.arguments,
+                )
+                as _ida.Future<bool>);
+        return _localReturnValue;
+      } finally {
+        await _localUniqueSession.close();
+      }
+    });
+  }
+
   _ida.Future<_izptxbox.PhotoUploadInfo> createPhotoUploadDescription(
     _ist.TestSessionBuilder sessionBuilder,
     int placeId,
@@ -439,6 +520,10 @@ class _MemoryEndpoint {
     String source,
     bool permissionConfirmed, {
     String? photoPath,
+    required _ik50x9ck.MemoryMediaType mediaType,
+    String? mediaPath,
+    int? mediaDurationSeconds,
+    required List<String> hashtags,
   }) async {
     return _ist.callAwaitableFunctionAndHandleExceptions(() async {
       var _localUniqueSession =
@@ -460,6 +545,10 @@ class _MemoryEndpoint {
             'source': source,
             'permissionConfirmed': permissionConfirmed,
             'photoPath': photoPath,
+            'mediaType': mediaType,
+            'mediaPath': mediaPath,
+            'mediaDurationSeconds': mediaDurationSeconds,
+            'hashtags': hashtags,
           }),
           serializationManager: _serializationManager,
         );
@@ -469,6 +558,49 @@ class _MemoryEndpoint {
                   _localCallContext.arguments,
                 )
                 as _ida.Future<_i0rjps0o.MemoryView>);
+        return _localReturnValue;
+      } finally {
+        await _localUniqueSession.close();
+      }
+    });
+  }
+
+  _ida.Future<List<_i0w9wpty.NearbyMemoryItem>> getNearbyMemories(
+    _ist.TestSessionBuilder sessionBuilder,
+    double latitude,
+    double longitude,
+    double radiusMeters, {
+    required List<String> hashtags,
+    required int limit,
+    required int offset,
+  }) async {
+    return _ist.callAwaitableFunctionAndHandleExceptions(() async {
+      var _localUniqueSession =
+          (sessionBuilder as _ist.InternalTestSessionBuilder).internalBuild(
+            endpoint: 'memory',
+            method: 'getNearbyMemories',
+          );
+      try {
+        var _localCallContext = await _endpointDispatch.getMethodCallContext(
+          createSessionCallback: (_) => _localUniqueSession,
+          endpointPath: 'memory',
+          methodName: 'getNearbyMemories',
+          parameters: _ist.testObjectToJson({
+            'latitude': latitude,
+            'longitude': longitude,
+            'radiusMeters': radiusMeters,
+            'hashtags': hashtags,
+            'limit': limit,
+            'offset': offset,
+          }),
+          serializationManager: _serializationManager,
+        );
+        var _localReturnValue =
+            await (_localCallContext.method.call(
+                  _localUniqueSession,
+                  _localCallContext.arguments,
+                )
+                as _ida.Future<List<_i0w9wpty.NearbyMemoryItem>>);
         return _localReturnValue;
       } finally {
         await _localUniqueSession.close();
@@ -486,6 +618,78 @@ class _PlaceEndpoint {
   final _is.EndpointDispatch _endpointDispatch;
 
   final _is.SerializationManager _serializationManager;
+
+  _ida.Future<List<_ix413ef7.Place>> searchPlaces(
+    _ist.TestSessionBuilder sessionBuilder,
+    String query,
+  ) async {
+    return _ist.callAwaitableFunctionAndHandleExceptions(() async {
+      var _localUniqueSession =
+          (sessionBuilder as _ist.InternalTestSessionBuilder).internalBuild(
+            endpoint: 'place',
+            method: 'searchPlaces',
+          );
+      try {
+        var _localCallContext = await _endpointDispatch.getMethodCallContext(
+          createSessionCallback: (_) => _localUniqueSession,
+          endpointPath: 'place',
+          methodName: 'searchPlaces',
+          parameters: _ist.testObjectToJson({'query': query}),
+          serializationManager: _serializationManager,
+        );
+        var _localReturnValue =
+            await (_localCallContext.method.call(
+                  _localUniqueSession,
+                  _localCallContext.arguments,
+                )
+                as _ida.Future<List<_ix413ef7.Place>>);
+        return _localReturnValue;
+      } finally {
+        await _localUniqueSession.close();
+      }
+    });
+  }
+
+  _ida.Future<_ix413ef7.Place> createPlace(
+    _ist.TestSessionBuilder sessionBuilder,
+    String name,
+    String primaryTag,
+    double latitude,
+    double longitude, {
+    String? areaLabel,
+  }) async {
+    return _ist.callAwaitableFunctionAndHandleExceptions(() async {
+      var _localUniqueSession =
+          (sessionBuilder as _ist.InternalTestSessionBuilder).internalBuild(
+            endpoint: 'place',
+            method: 'createPlace',
+          );
+      try {
+        var _localCallContext = await _endpointDispatch.getMethodCallContext(
+          createSessionCallback: (_) => _localUniqueSession,
+          endpointPath: 'place',
+          methodName: 'createPlace',
+          parameters: _ist.testObjectToJson({
+            'name': name,
+            'primaryTag': primaryTag,
+            'latitude': latitude,
+            'longitude': longitude,
+            'areaLabel': areaLabel,
+          }),
+          serializationManager: _serializationManager,
+        );
+        var _localReturnValue =
+            await (_localCallContext.method.call(
+                  _localUniqueSession,
+                  _localCallContext.arguments,
+                )
+                as _ida.Future<_ix413ef7.Place>);
+        return _localReturnValue;
+      } finally {
+        await _localUniqueSession.close();
+      }
+    });
+  }
 
   _ida.Future<List<_ie8tkjoo.PlaceSummary>> listPlaces(
     _ist.TestSessionBuilder sessionBuilder, {

@@ -5,10 +5,15 @@ guestAuth:
 history:
   - askHistory:
 memory:
+  - createMediaUploadDescription:
+  - verifyMediaUpload:
   - createPhotoUploadDescription:
   - verifyPhotoUpload:
   - pinMemory:
+  - getNearbyMemories:
 place:
+  - searchPlaces:
+  - createPlace:
   - listPlaces:
   - getPlaceDetail:
 profile:
